@@ -1,86 +1,112 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="zh-Hant" class="lock"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>好香｜浮世繪裡的個人網站</title>
 <meta name="description" content="好香的個人網站。跟著一隻烏鴉飛過六張浮世繪，一路飛到現在的東京。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;900&family=Yuji+Syuku&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#221a24;--paper:#f3e3bf;--shu:#b93d26;--ai:#1f4e79;--br:"Yuji Syuku","Noto Serif TC","Songti TC","PMingLiU",serif}
-*{box-sizing:border-box;margin:0}html{background:var(--paper)}body{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:500;color:var(--ink);overflow-x:clip}
+:root{--ink:#221a24;--paper:#f3e6c6;--shu:#b5331f;--ai:#1f4e79;--br:"Yuji Syuku","Noto Serif TC","Songti TC","PMingLiU",serif;--roll:.95s cubic-bezier(.3,.05,.2,1)}
+*{box-sizing:border-box;margin:0}html{background:var(--paper);scrollbar-gutter:stable}html.lock{overflow:hidden}body{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:500;color:var(--ink);overflow-x:clip}
 #track{position:relative;height:1500vh;height:1500lvh}
 #stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;--b:0px}@supports(height:1svh){#stage{--b:calc(100lvh - 100svh)}}canvas{width:100%;height:100%;display:block}
 .v span{display:block;text-align:center;line-height:1.12}
-#name{position:absolute;left:clamp(18px,6vw,96px);top:clamp(72px,13vh,120px);pointer-events:none}
-#name h1{width:max-content;background:var(--paper);border:2px solid var(--ink);outline:1px solid var(--ink);outline-offset:-8px;padding:clamp(18px,3vh,30px) clamp(14px,2.2vh,22px)}#name b{font:400 clamp(88px,min(19vw,24vh),230px)/1 var(--br);display:block}#name b span{line-height:1.02}
-#name p{font-size:18px;line-height:1.7;margin-top:12px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);padding:6px 14px;width:max-content}
-nav{position:absolute;z-index:3;top:calc(14px + env(safe-area-inset-top));left:clamp(12px,6vw,96px);display:flex;background:var(--paper);border:1.5px solid var(--ink)}
-nav a{color:var(--ink);text-decoration:none;font-size:16px;line-height:1;padding:14px 15px;border-left:1px solid var(--ink)}nav a:first-child{border:0;background:var(--shu);color:#fff3dc;font-family:var(--br);font-size:19px;padding-block:12px}
-nav a.on{background:var(--ink);color:var(--paper)}@media(hover:hover){nav a:not(:first-child):hover{background:var(--ink);color:var(--paper)}}
-#slip{position:absolute;right:clamp(16px,3vw,44px);top:clamp(16px,4vh,36px);display:flex;align-items:flex-start;pointer-events:none;border:1.5px solid var(--ink);background:var(--paper);padding:3px}
-#slip div{border:1px solid var(--ink);padding:10px 7px;font-size:17px}#yr{border-right:0!important;font-size:14px!important}#cap{font-family:var(--br)}
-#hint{position:absolute;left:50%;bottom:calc(var(--b) + 24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--paper);border:1.5px solid var(--ink);padding:9px 18px;font-size:16px;transition:opacity .4s;pointer-events:none;white-space:nowrap}
-/* a panel is a print's cartouche: red title slip, double ruled paper */
-.p{position:absolute;bottom:calc(var(--b) + clamp(28px,8vh,84px));width:min(460px,42vw);display:flex;align-items:flex-start;opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1),visibility .35s}
-.p.on{opacity:1;visibility:visible;transform:none}.p.l{left:clamp(16px,6vw,96px)}.p.r{right:clamp(16px,9.5vw,150px)}
-.p>h2{flex:none;background:var(--shu);color:#fff3dc;border:1.5px solid var(--ink);border-right:0;font:400 32px/1 var(--br);padding:16px 10px}
-.p>div{flex:1;min-width:0;background:var(--paper);border:1.5px solid var(--ink);outline:1px solid var(--ink);outline-offset:-6px;padding:20px 22px 22px;max-height:calc(100svh - 150px);overflow:auto;overscroll-behavior:auto;font-size:16px;line-height:1.7}
-.p h3{font-size:20px;font-weight:900;line-height:1.4}.p li h3{font-size:17px}.p ul,.p dl{list-style:none;padding:0}.p li+li{border-top:1px solid #221a2455;margin-top:10px;padding-top:10px}
-dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin-top:12px!important;padding-top:12px!important;border-top:1px solid #221a2455}dt{font-weight:900}dd{margin:0}
-.k{color:var(--shu);font-weight:900;font-size:15px}.big{font:400 34px/1.2 var(--br);color:var(--shu)}
-.p button,.p .bt{font:500 16px/1.2 "Noto Serif TC",serif;background:transparent;color:var(--ink);border:1.5px solid var(--ink);padding:12px 10px;cursor:pointer}
-@media(hover:hover){.p button:not(:disabled):hover{background:var(--ink);color:var(--paper)}}:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
-.p button.ok{background:var(--ai);color:#fff}.p button.ng{background:var(--shu);color:#fff}.p button.red{background:var(--shu);color:#fff3dc}
-#qw{font:400 46px/1.15 var(--br);margin-top:10px}#qr{font-size:16px}#qo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#qm{margin-top:8px;min-height:1.7em}
-#mail{font-size:19px;font-weight:900;margin:10px 0 14px;overflow-wrap:anywhere}
-footer{position:relative;background:var(--paper);border-top:1.5px solid var(--ink);padding:44px clamp(20px,6vw,96px) 60px;font-size:15px;line-height:1.9}footer h3{font:400 24px/1.4 var(--br);margin-bottom:8px}footer a{color:inherit}footer ul{padding-left:1.2em}
-#load{position:fixed;inset:0;background:var(--paper);display:grid;place-items:center;font:400 22px var(--br);transition:opacity .7s;z-index:9}#load.off{opacity:0;pointer-events:none}
-@media(max-width:760px){nav{left:12px;right:12px}nav a{flex:1;text-align:center;padding:14px 0;font-size:15px;white-space:nowrap}#slip{display:none}
- .p,.p.l,.p.r{left:12px;right:12px;width:auto;bottom:calc(var(--b) + 14px + env(safe-area-inset-bottom))}.p>h2{font-size:26px;padding:12px 7px}.p>div{padding:15px 16px 16px;font-size:15px;line-height:1.62;max-height:62svh}.p h3{font-size:18px}.p li h3{font-size:16px}#qw{font-size:38px;margin-top:4px}.big{font-size:27px}
- #name{top:86px}#name p{font-size:16px}}
-.nogl #track{height:auto}.nogl #stage{position:static;height:auto;overflow:visible;padding:80px 16px 24px}.nogl canvas,.nogl #hint,.nogl #slip{display:none}.nogl #name{position:static;color:var(--ink)}.nogl .p{position:static;opacity:1;visibility:visible;transform:none;width:auto;max-width:640px;margin-top:24px}
-@media(prefers-reduced-motion:reduce){.p{transition:none;transform:none}}
+/* the blank sheet before the first tap */
+#tap{position:absolute;left:50%;bottom:calc(var(--b) + 12vh);translate:-50% 0;background:none;border:0;padding:16px 24px;font:400 26px/1 var(--br);letter-spacing:.2em;color:var(--ink);cursor:pointer;animation:breathe 2.6s ease-in-out infinite;transition:opacity .3s}@keyframes breathe{50%{opacity:.35}}
+.lock #stage{cursor:none}.go #tap{animation:none;opacity:0;visibility:hidden}
+/* menu: a hemp shop curtain (noren) */
+nav{position:absolute;z-index:3;top:env(safe-area-inset-top);left:clamp(12px,5vw,84px);display:flex;width:480px;height:117px;padding-top:6px;transform:translateY(-120%);transition:transform .9s cubic-bezier(.2,1.25,.4,1)}.open nav{transform:none}
+nav::before{content:"";position:absolute;left:-100vw;right:-22px;top:10px;height:9px;background:repeating-linear-gradient(90deg,#0000 0 118px,#5d3a17 118px 120px,#d9ae6a 120px 123px),linear-gradient(#d3a35a 0 40%,#a87434 40%);border:1px solid #3a2412;border-radius:0 5px 5px 0}
+nav a{position:relative;flex:1;background:url(art/noren.webp) calc(var(--i)*20%) 0/600% 100%;color:#f6ecd2;text-decoration:none;font:400 18px/1 var(--br);padding-top:35px;transform-origin:50% 8px;animation:flap 4.6s ease-in-out calc(var(--i)*-.55s) infinite}
+@keyframes flap{0%,100%{transform:skewX(-1.6deg) scaleY(1)}50%{transform:skewX(1.8deg) scaleY(.985)}}
+nav a.on{color:#ffc94d}@media(hover:hover){nav a:hover{color:#ffc94d;animation:lift .5s cubic-bezier(.2,.9,.3,1) forwards}}@keyframes lift{to{transform:perspective(300px) rotateX(24deg) skewX(-3deg)}}
+/* hanging scrolls: brocade borders and gold-painted paper from two real mounts */
+/* --u: how far a scroll is unrolled; paper and bottom rod share it so they stay together */
+@property --u{syntax:"<number>";inherits:true;initial-value:0}
+.sc{position:relative;--u:0;transition:--u var(--roll)}.sc.on,.open #name{--u:1}.sc::before{content:"";position:absolute;z-index:-1;left:50%;bottom:100%;width:1.5px;height:100vh;background:#4a3420;margin-bottom:26px}
+.sc>svg{position:absolute;left:50%;bottom:100%;width:110px;height:28px;margin-left:-55px;margin-bottom:-2px;overflow:visible;stroke:#4a3420;stroke-width:1.5;fill:none}
+.sc>.r{position:absolute;z-index:1;left:-5px;right:-5px;height:11px;top:-5px;background:linear-gradient(#5b2a20 0 45%,#3b1712 45%);border:1px solid #1d0c0a;border-radius:2px}
+.sc>.r.b{left:-13px;right:-13px;height:15px;background:linear-gradient(90deg,#efe2c4 0 11px,#1d0c0a 11px 12px,#0000 12px calc(100% - 12px),#1d0c0a calc(100% - 12px) calc(100% - 11px),#efe2c4 calc(100% - 11px)),linear-gradient(#5b2a20 0 45%,#3b1712 45%);border-radius:4px;top:calc(var(--u)*100% - 7px)}
+.mt{--m:a;padding:42px 24px 38px;clip-path:inset(0 0 calc(100% - var(--u)*100%) 0);background:url(art/a_top.webp) 50% 0/480px 46px repeat-x,url(art/a_bot.webp) 50% 100%/480px 40px repeat-x,url(art/a_l.webp) 0 0/24px 640px repeat-y,url(art/a_r.webp) 100% 0/24px 640px repeat-y}
+.navy .mt{background-image:url(art/b_top.webp),url(art/b_bot.webp),url(art/b_l.webp),url(art/b_r.webp)}
+.pp{position:relative;padding:32px 24px 30px;background:url(art/a_paper.webp) 50% 50%/100% 100%}.navy .pp{background-image:url(art/b_paper.webp)}
+.pp::before,.pp::after{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:url(art/a_gold.webp) 0 40%/422px 54px}.pp::after{top:auto;bottom:0;height:10px}.navy .pp::before,.navy .pp::after{background-image:url(art/b_gold.webp)}
+#name{position:absolute;left:clamp(28px,8.4vw,150px);top:clamp(148px,24vh,190px);pointer-events:none;visibility:hidden;transform-origin:50% -100px;animation:sway 7s ease-in-out infinite}.open #name{visibility:visible}@keyframes sway{0%,100%{rotate:-.5deg}50%{rotate:.6deg}}
+#name .pp{display:flex;gap:10px;align-items:flex-end;padding:30px 14px 26px 20px}#name b{font:400 clamp(92px,min(15vw,19.5vh),180px)/1 var(--br);display:block}#name b span{line-height:1.03}
+#name .sd{font:400 17px/1 var(--br);display:flex;flex-direction:column;align-items:center;gap:12px}
+.seal{display:grid;place-items:center;width:30px;padding:4px 0;background:var(--shu);color:#fbeed2;font:400 17px/1.08 var(--br);border-radius:3px;filter:url(#rough)}
+/* print title: a poem slip on a string */
+#slip{position:absolute;right:clamp(16px,3.2vw,48px);top:-6px;width:46px;padding:34px 0 18px;pointer-events:none;background:url(art/b_paper.webp) 70% 20%/520px;transform-origin:50% 0;transform:translateY(-105%);transition:transform 1s .25s cubic-bezier(.2,1.2,.4,1);animation:sway 6s ease-in-out -2s infinite}.open #slip{transform:none}
+#cap{font:400 20px/1 var(--br)}#yr{font-size:14px;margin-top:14px;color:var(--shu);font-weight:900}
+/* scroll hint: a folding fan */
+#hint{position:absolute;left:50%;bottom:calc(var(--b) + 18px + env(safe-area-inset-bottom));width:236px;height:139px;margin-left:-118px;background:url(art/fan.webp) 50%/100% 100%;text-align:center;font:400 25px/1 var(--br);letter-spacing:.16em;padding-top:42px;pointer-events:none;transform-origin:50% 96%;transform:scale(.12,1) rotate(-24deg);opacity:0;transition:transform .8s .5s cubic-bezier(.2,1.3,.4,1),opacity .3s .4s}
+.open #hint{transform:none;opacity:1}.open #hint.off{transform:scale(.12,1) rotate(24deg);opacity:0;transition-delay:0s,.25s;transition-duration:.45s,.25s}
+.p{position:absolute;bottom:calc(var(--b) + clamp(26px,6vh,64px));width:min(500px,44vw);visibility:hidden;transition:visibility 0s .5s,--u var(--roll);--roll:.45s cubic-bezier(.5,0,.7,.4)}
+.p.on{visibility:visible;transition-delay:0s,0s;--roll:.95s cubic-bezier(.3,.05,.2,1)}.p::before,.p>svg,.p>.r{opacity:0;transition:opacity .25s .3s}.p.on::before,.p.on>svg,.p.on>.r{opacity:1;transition-delay:0s}
+.p.l{left:clamp(24px,6vw,96px)}.p.r_{right:clamp(24px,10vw,150px)}
+.p .pp{max-height:calc(100svh - 270px);overflow:auto;font-size:16px;line-height:1.68}
+.p h2{font:400 34px/1.1 var(--br);margin-bottom:10px;letter-spacing:.06em}
+.p h3{font-size:19px;font-weight:900;line-height:1.4}.p li h3{font-size:17px}.p ul,.p dl{list-style:none;padding:0}.p li+li{margin-top:9px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin-top:10px!important}dt{font-weight:900;color:var(--shu)}dd{margin:0}
+.k{color:var(--shu);font-weight:900;font-size:15px}.big{font:400 32px/1.15 var(--br);color:var(--shu)}
+.p button{font:400 19px/1.2 var(--br);background:url(art/cloth.webp) 50%/340px;color:#f6ecd2;border:0;padding:12px 14px 13px;cursor:pointer;transition:translate .15s}
+@media(hover:hover){.p button:not(:disabled):hover{translate:0 -2px;color:#ffc94d}}:focus-visible{outline:3px solid #d8902a;outline-offset:3px}
+.p button.ok,.p button.red{background:var(--shu);color:#fff3dc}.p button.ng{opacity:.45}
+#qw{font:400 46px/1.15 var(--br);margin-top:6px}#qr{font-size:16px}#qo{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:8px}#qm{margin-top:8px;min-height:1.7em}
+#mail{font-size:19px;font-weight:900;margin:8px 0 14px;overflow-wrap:anywhere}
+footer{position:relative;background:var(--paper);padding:44px clamp(20px,6vw,96px) 60px;font-size:15px;line-height:1.9}footer h3{font:400 24px/1.4 var(--br);margin-bottom:8px}footer a{color:inherit}footer ul{padding-left:1.2em}
+#load{position:fixed;inset:0;background:var(--paper);display:grid;place-items:center;font:400 20px var(--br);transition:opacity .5s;z-index:9}#load.off{opacity:0;pointer-events:none}
+@media(max-width:760px){nav{left:12px;width:calc(100% - 24px);height:calc((100vw - 24px)*.2315 + 8px)}nav::before{right:-12px;border-radius:0}nav a{font-size:14.5px;padding-top:28px}#slip{display:none}
+ .sc::before{display:none}.p,.p.l,.p.r_{left:16px;right:16px;width:auto;bottom:calc(var(--b) + 16px + env(safe-area-inset-bottom))}.p>svg{display:none}
+ .mt{padding:22px 13px 20px;background-position:50% 100%,50% 0,0 0,100% 0;background-position:50% -14px,50% calc(100% + 10px),-6px 0,calc(100% + 6px) 0}.p .pp{padding:22px 14px 18px;font-size:15px;line-height:1.55;max-height:calc(100svh - 170px)}.pp::before{height:9px}.pp::after{height:7px}
+ .p h2{font-size:27px;margin-bottom:5px}.p h3{font-size:17px}.p li h3{font-size:16px}.p li+li{margin-top:6px}.big{font-size:26px}#qw{font-size:36px;margin-top:2px}.p button{padding:11px 10px}
+ #name{left:30px;top:132px}#name .mt{padding:30px 18px 28px}#name b{font-size:clamp(76px,21vw,96px)}#name .sd{font-size:15px}#hint{width:200px;height:118px;margin-left:-100px;font-size:22px;padding-top:35px}}
+.nogl #track{height:auto}.nogl #stage{position:static;height:auto;overflow:visible;padding:0 16px 24px}.nogl canvas,.nogl #hint,.nogl #slip,.nogl #tap{display:none}.nogl nav{position:relative;left:0}.nogl #name{position:static;width:max-content;margin-top:50px}.nogl .p{position:relative;left:0;right:0;bottom:0;visibility:visible;width:auto;max-width:560px;margin-top:70px}.nogl .p .mt{clip-path:none}.nogl .p .pp{max-height:none}.nogl .p>.r{opacity:1}.nogl .p>.r.b{top:calc(100% - 8px)}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition-duration:.01s!important}}
 </style></head><body>
 <div id="track"><div id="stage"><canvas id="c" aria-hidden="true"></canvas>
-<nav aria-label="主選單"><a href="#" data-go="" data-k="">好香</a><a href="#about" data-go="about" data-k="about">關於我</a><a href="#experience" data-go="experience" data-k="experience">經歷</a><a href="#work" data-go="work" data-k="work work2">作品</a><a href="#awards" data-go="awards" data-k="awards">成就</a><a href="#contact" data-go="contact" data-k="contact">聯絡</a></nav>
-<div id="name"><h1 class="v"><b aria-label="好香"><span>好</span><span>香</span></b></h1><p>念應用日語，辦活動，也做遊戲。</p></div>
-<div id="slip" aria-hidden="true"><div id="yr" class="v"></div><div id="cap" class="v"></div></div>
-<p id="hint">往下滑，跟著烏鴉飛</p>
-<section class="p l" id="about"><h2 class="v"><span>關</span><span>於</span><span>我</span></h2><div><p>個性開朗，喜歡挑戰，在團隊裡很快能跟大家熟起來；做事細心，遇到問題會換個方法再試。對日本的職場文化很有興趣，正一邊準備日檢，一邊累積企劃和技術能力。</p>
-<dl><dt>學校</dt><dd>國立高雄科技大學 應用日語系三年級</dd><dt>社團</dt><dd>應日系系學會副會長</dd><dt>日語</dt><dd>JLPT N4，準備 N2 中</dd><dt>專長</dt><dd>活動企劃、簡報設計、程式設計</dd><dt>目標</dt><dd>到日本工作</dd></dl></div></section>
-<section class="p r" id="experience"><h2 class="v"><span>經</span><span>歷</span></h2><div><ul>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></svg>
+<button id="tap" type="button">點一下</button>
+<nav aria-label="主選單"><a class="v" style="--i:0" href="#" data-go="" data-k="" aria-label="好香"><span>好</span><span>香</span></a><a class="v" style="--i:1" href="#about" data-go="about" data-k="about" aria-label="關於我"><span>關</span><span>於</span><span>我</span></a><a class="v" style="--i:2" href="#experience" data-go="experience" data-k="experience" aria-label="經歷"><span>經</span><span>歷</span></a><a class="v" style="--i:3" href="#work" data-go="work" data-k="work work2" aria-label="作品"><span>作</span><span>品</span></a><a class="v" style="--i:4" href="#awards" data-go="awards" data-k="awards" aria-label="成就"><span>成</span><span>就</span></a><a class="v" style="--i:5" href="#contact" data-go="contact" data-k="contact" aria-label="聯絡"><span>聯</span><span>絡</span></a></nav>
+<div id="name" class="sc navy"><svg viewBox="0 0 110 28" aria-hidden="true"><path d="M0 28L55 1L110 28"/></svg><i class="r"></i><div class="mt"><div class="pp"><div class="sd" aria-label="念應用日語，辦活動，也做遊戲"><div class="v"><span>辦</span><span>活</span><span>動</span><span>　</span><span>做</span><span>遊</span><span>戲</span></div><div class="seal v"><span>好</span><span>香</span></div></div><h1 class="v"><b aria-label="好香"><span>好</span><span>香</span></b></h1></div></div><i class="r b"></i></div>
+<div id="slip" aria-hidden="true"><div id="cap" class="v"></div><div id="yr" class="v"></div></div>
+<p id="hint">往下滑</p>
+<section class="p sc l navy" id="about"><svg viewBox="0 0 110 28" aria-hidden="true"><path d="M0 28L55 1L110 28"/></svg><i class="r"></i><div class="mt"><div class="pp"><h2>關於我</h2><p>個性開朗，喜歡挑戰，在團隊裡很快能跟大家熟起來；做事細心，遇到問題會換個方法再試。對日本的職場文化很有興趣，正一邊準備日檢，一邊累積企劃和技術能力。</p>
+<dl><dt>學校</dt><dd>國立高雄科技大學 應用日語系三年級</dd><dt>社團</dt><dd>應日系系學會副會長</dd><dt>日語</dt><dd>JLPT N4，準備 N2 中</dd><dt>專長</dt><dd>活動企劃、簡報設計、程式設計</dd><dt>目標</dt><dd>到日本工作</dd></dl></div></div><i class="r b"></i></section>
+<section class="p sc r_" id="experience"><svg viewBox="0 0 110 28" aria-hidden="true"><path d="M0 28L55 1L110 28"/></svg><i class="r"></i><div class="mt"><div class="pp"><h2>經歷</h2><ul>
 <li><span class="k">2026 上學期起・進行中</span><h3>實務專題：電動遊戲機研究</h3><p>五人小組，正在定義研究主題。</p></li>
 <li><span class="k">2026.05</span><h3>應日系文化祭</h3><p>撰寫活動企劃，跟輔導老師完成申請。</p></li>
 <li><span class="k">2025.12.22–24</span><h3>應日系聖誕節活動</h3><p>三天的全系活動，邀請系上老師主持互動關卡。</p></li>
-<li><span class="k">2025–2026</span><h3>系學會副會長</h3><p>修訂系學會法規，負責跟系辦溝通。</p></li></ul></div></section>
-<section class="p l" id="work"><h2 class="v"><span>作</span><span>品</span></h2><div><span class="k">網頁遊戲・開發中</span><h3>kotoba-matsuri　ことば祭り</h3><p>自己設計開發的日文單字遊戲，可以註冊、存檔、看遊玩紀錄。先玩一題，答對會放煙火。</p>
-<p id="qw"></p><p id="qr"></p><div id="qo"></div><p id="qm" aria-live="polite"></p></div></section>
-<section class="p r" id="work2"><h2 class="v"><span>作</span><span>品</span></h2><div><ul>
+<li><span class="k">2025–2026</span><h3>系學會副會長</h3><p>修訂系學會法規，負責跟系辦溝通。</p></li></ul></div></div><i class="r b"></i></section>
+<section class="p sc l navy" id="work"><svg viewBox="0 0 110 28" aria-hidden="true"><path d="M0 28L55 1L110 28"/></svg><i class="r"></i><div class="mt"><div class="pp"><h2>作品</h2><span class="k">網頁遊戲・開發中</span><h3>kotoba-matsuri　ことば祭り</h3><p>自己設計開發的日文單字遊戲，可以註冊、存檔、看遊玩紀錄。先玩一題，答對會放煙火。</p>
+<p id="qw"></p><p id="qr"></p><div id="qo"></div><p id="qm" aria-live="polite"></p></div></div><i class="r b"></i></section>
+<section class="p sc r_" id="work2"><svg viewBox="0 0 110 28" aria-hidden="true"><path d="M0 28L55 1L110 28"/></svg><i class="r"></i><div class="mt"><div class="pp"><h2>作品</h2><ul>
 <li><span class="k">研究報告・15 頁</span><h3>高雄港的減碳轉型與智慧物流</h3><p>跨系三人小組。比較高雄港第七貨櫃中心與鹿特丹港的自動化、5G 與岸電做法，延伸到綠色航廊對台灣供應鏈的影響。</p></li>
-<li><span class="k">個案分析・2026.10</span><h3>餐飲業職業安全與職災改善</h3><p>從熱油燙傷案例分析職安風險，提出具體的改善方案。</p></li></ul></div></section>
-<section class="p l" id="awards"><h2 class="v"><span>成</span><span>就</span></h2><div><ul>
+<li><span class="k">個案分析・2026.10</span><h3>餐飲業職業安全與職災改善</h3><p>從熱油燙傷案例分析職安風險，提出具體的改善方案。</p></li></ul></div></div><i class="r b"></i></section>
+<section class="p sc l navy" id="awards"><svg viewBox="0 0 110 28" aria-hidden="true"><path d="M0 28L55 1L110 28"/></svg><i class="r"></i><div class="mt"><div class="pp"><h2>成就</h2><ul>
 <li><span class="big">第 4 名</span><h3>Honest AI Jam 遊戲開發比賽</h3><p>2026.12《裝得很像人類》，74 件作品中總排名第 4，「主題」項第 1。</p></li>
 <li><span class="big">甲等</span><h3>專題小論文全國比賽</h3><p>2022，大眾遊戲機市場分析。</p></li>
-<li><span class="big">N4</span><h3>日本語能力試驗合格</h3><p>下一個目標是 N2。</p></li></ul></div></section>
-<section class="p l" id="contact"><h2 class="v"><span>聯</span><span>絡</span></h2><div><h3>一起聊聊吧</h3><p>想找我合作、實習，或聊日本和遊戲，都歡迎寫信給我。</p><p id="mail">sean950419@gmail.com</p><button class="red" id="copy" type="button">複製信箱</button> <button type="button" data-go="">飛回赤富士</button></div></section>
+<li><span class="big">N4</span><h3>日本語能力試驗合格</h3><p>下一個目標是 N2。</p></li></ul></div></div><i class="r b"></i></section>
+<section class="p sc l" id="contact"><svg viewBox="0 0 110 28" aria-hidden="true"><path d="M0 28L55 1L110 28"/></svg><i class="r"></i><div class="mt"><div class="pp"><h2>聯絡</h2><h3>一起聊聊吧</h3><p>想找我合作、實習，或聊日本和遊戲，都歡迎寫信給我。</p><p id="mail">sean950419@gmail.com</p><button class="red" id="copy" type="button">複製信箱</button> <button type="button" data-go="">飛回赤富士</button></div></div><i class="r b"></i></section>
 </div></div>
 <footer><h3>畫作與照片出處</h3><ul>
 <li>葛飾北斎〈凱風快晴〉〈神奈川沖浪裏〉〈駿州江尻〉、歌川広重〈庄野　白雨〉〈両国花火〉〈堅田落雁〉、河鍋暁斎的烏鴉（大都會藝術博物館，公有領域）</li>
+<li>掛軸的織錦和金箔紙：緒方宗謙〈桜下絵和歌色紙〉〈萩下絵和歌色紙〉；選單：明治時代的麻布暖簾；摺扇：高橋草坪〈牡丹図〉（大都會藝術博物館，公有領域，文字和圖案經過修整）</li>
 <li>東京鐵塔照片：<a href="https://www.flickr.com/photos/31029865@N06/15487080660">Dick Thomas Johnson</a>，<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>，色彩經過改作</li></ul><p style="margin-top:14px">© 2026 好香</p></footer>
-<div id="load"><span>攤開版畫…</span></div>
+<div id="load"><span>鋪紙…</span></div>
 <script>
 (()=>{
-const $=i=>document.getElementById(i),cv=$('c'),gl=cv.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance'});
-if(!gl){document.body.classList.add('nogl');$('load').remove();return}
+const root0=document.documentElement,$=i=>document.getElementById(i),cv=$('c'),gl=cv.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance'});
+if(!gl){document.body.classList.add('nogl');root0.classList.remove('lock');root0.classList.add('open');$('load').remove();return}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
 /* scenes: pan = [x0,y0,x1,y1] in 0..1 of the free overflow, y 0 = bottom; pp = the same on phones; c/cp = crow x,y,height; w = kind of motion inside the print; ink = this scene arrives as spreading ink instead of a changed sheet */
 const S=[
- {t:'redfuji',id:'',cap:'葛飾北斎　凱風快晴',yr:'一八三〇年頃',len:1.5,pan:[.5,.35,.5,.6],pp:[.62,.5,.9,.5],zoom:1.05,zoom2:1.16,par:0,w:2,c:[.45,.40,.50],cp:[.60,.70,.42]},
- {t:'wave',id:'about',cap:'葛飾北斎　神奈川沖浪裏',yr:'一八三一年頃',len:2.1,pan:[0,.55,.5,.55],pp:[.38,.5,.62,.5],zoom:1.08,par:.03,w:3,c:[.74,.30,.42],cp:[.62,.19,.30]},
- {t:'shono',id:'experience',cap:'歌川広重　庄野　白雨',yr:'一八三三年頃',len:2.2,pan:[.2,.35,1,.35],pp:[.25,.4,.8,.4],zoom:1.08,par:.05,w:4,halo:.8,c:[.22,.26,.36],cp:[.32,.20,.28]},
+ {t:'redfuji',id:'',cap:'葛飾北斎　凱風快晴',yr:'一八三〇年頃',len:1.5,pan:[.5,.35,.5,.6],pp:[.62,.5,.9,.5],zoom:1.05,zoom2:1.16,par:0,w:2,c:[.50,.40,.50],cp:[.60,.70,.42]},
+ {t:'wave',id:'about',cap:'葛飾北斎　神奈川沖浪裏',yr:'一八三一年頃',len:2.1,pan:[0,.55,.5,.55],pp:[.38,.5,.62,.5],zoom:1.08,par:.03,w:3,c:[.74,.30,.42],cp:[.62,.27,.30]},
+ {t:'shono',id:'experience',cap:'歌川広重　庄野　白雨',yr:'一八三三年頃',len:2.2,pan:[.2,.35,1,.35],pp:[.25,.4,.8,.4],zoom:1.08,par:.05,w:4,halo:.8,c:[.22,.26,.36],cp:[.32,.225,.24]},
  {t:'hanabi',id:'work',cap:'歌川広重　両国花火',yr:'一八五八年',len:2.3,pan:[.2,.05,.8,.5],pp:[.2,.7,.7,.9],zoom:1.06,par:.05,w:1,halo:1,ink:1,c:[.72,.46,.40],cp:[.66,.24,.28]},
- {t:'ejiri',id:'work2',cap:'葛飾北斎　駿州江尻',yr:'一八三〇年頃',len:2.0,pan:[0,.35,1,.6],pp:[.1,.5,.75,.5],zoom:1.12,par:.07,w:0,c:[.27,.34,.40],cp:[.36,.20,.28]},
- {t:'katada',id:'awards',cap:'歌川広重　堅田落雁',yr:'一八三四年頃',len:2.0,pan:[0,.3,1,.55],pp:[.2,.5,.8,.5],zoom:1.12,par:.06,w:1,c:[.74,.38,.40],cp:[.36,.20,.28],halo:.5},
+ {t:'ejiri',id:'work2',cap:'葛飾北斎　駿州江尻',yr:'一八三〇年頃',len:2.0,pan:[0,.35,1,.6],pp:[.1,.5,.75,.5],zoom:1.12,par:.07,w:0,c:[.27,.34,.40],cp:[.36,.25,.27]},
+ {t:'katada',id:'awards',cap:'歌川広重　堅田落雁',yr:'一八三四年頃',len:2.0,pan:[0,.3,1,.55],pp:[.2,.5,.8,.5],zoom:1.12,par:.06,w:1,c:[.74,.38,.40],cp:[.36,.25,.27],halo:.5},
  {t:'tokyo',id:'contact',cap:'東京　芝公園',yr:'現在',len:1.8,pan:[.3,.2,.52,.7],pp:[.3,.2,.52,.7],zoom:1.14,zoom2:1.0,par:.03,w:0,ink:1,halo:.6,c:[.70,.40,.44],cp:[.62,.26,.30]}];
 const DW=.70;const TOT=S.reduce((a,s)=>a+s.len,0);let acc=0;S.forEach(s=>{s.a=acc/TOT;acc+=s.len;s.b=acc/TOT});
 const NOISE=`float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -88,7 +114,7 @@ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h
 float fb(vec2 p){return n(p)*.5+n(p*2.1+7.)*.27+n(p*4.3+3.)*.15+n(p*11.)*.08;}
 float dis(vec2 s,float asp,float m){float v=fb(vec2(s.x*asp,s.y)*3.2)*.62+(1.-s.x)*.0+s.x*.38;return m*1.5-.25-v;}`;
 const VF='attribute vec2 p;varying vec2 s;void main(){s=p*.5+.5;gl_Position=vec4(p,0,1);}';
-const FF=`precision highp float;varying vec2 s;uniform sampler2D A,B;uniform vec4 ua,ub;uniform vec2 fa,fb_,wat;uniform float m,T,asp,ink;${NOISE}
+const FF=`precision highp float;varying vec2 s;uniform sampler2D A,B;uniform vec4 ua,ub;uniform vec2 fa,fb_,wat;uniform float m,T,asp,ink,pr;uniform vec2 ck,mo,tx;${NOISE}
 vec3 pic(sampler2D t,vec4 u,vec2 f,float w,vec2 s){vec2 q=u.xy+s*u.zw;float near=smoothstep(.62,0.,s.y);q.x+=near*f.x;vec2 k=vec2(q.x,1.-q.y),d=vec2(0);
  if(w>3.5){float a=smoothstep(.62,.2,k.y)*smoothstep(.2,.3,k.x);d=vec2(sin(T*1.7+k.x*9.+k.y*7.)+.5*sin(T*2.9+k.x*21.),.3*sin(T*2.1+k.x*13.))*.0042*a;}
  else if(w>2.5){float a=smoothstep(.12,.2,k.x+max(0.,k.y-.33)*2.)*smoothstep(.06,.13,length((k-vec2(.635,.71))*vec2(1.,.75)));float c=smoothstep(.3,.05,length((k-vec2(.5,.3))*vec2(1.,.8)));
@@ -99,7 +125,17 @@ vec3 pic(sampler2D t,vec4 u,vec2 f,float w,vec2 s){vec2 q=u.xy+s*u.zw;float near
 /* one sheet lying on the paper margin, l = 0..1 inside the sheet */
 vec3 sheet(float which,vec2 l,vec2 px,float e){vec2 z=l;vec3 c=which<.5?pic(A,ua,fa,wat.x,clamp(l,0.,1.)):pic(B,ub,fb_,wat.y,clamp(l,0.,1.));vec2 o=max(-l,l-1.)/px;float g=max(o.x,o.y);vec3 pap=vec3(.93,.86,.70);
  c=mix(c,vec3(.13,.10,.15),smoothstep(-2.5,-1.5,g)*e);return mix(c,pap,smoothstep(-.5,.5,g));}
-void main(){vec3 c;vec2 px=1./vec2(gl_FragCoord.xy/max(s,vec2(1e-4)));
+float fr(float t){t=max(0.,t);return 1.15*t+.32*t*t-.02;}
+vec3 blocks(vec2 s){float g=n(s*vec2(asp,1.)*vec2(260.,34.))*.5+n(s*vec2(asp,1.)*540.)*.5;vec3 pap=vec3(.957,.905,.785)*(.965+g*.06);if(pr<0.){float q=length((s-mo)*vec2(asp,1.));float r=.011*(.8+.35*n(s*90.));return mix(vec3(.13,.10,.15),pap,smoothstep(r-.002,r+.001,q));}
+ vec3 c=pic(A,ua,fa,wat.x,s);vec2 k=vec2(ua.x+s.x*ua.z,1.-ua.y-s.y*ua.w);float l=dot(c,vec3(.33)),b=0.;for(int i=0;i<4;i++){vec2 o=i==0?vec2(1,0):i==1?vec2(-1,0):i==2?vec2(0,1):vec2(0,-1);b+=dot(texture2D(A,k+o*tx).rgb,vec3(.33))*.25;}
+ float line=clamp((b-l)*9.,0.,1.)+smoothstep(.36,.2,l)*.75;line=clamp(line,0.,1.);
+ float d=length((s-ck)*vec2(asp,1.))+(fb(s*vec2(asp,1.)*4.)-.5)*.42+(n(s*vec2(asp,1.)*46.)-.5)*.05;
+ float wb=smoothstep(.0,.10,c.b-c.r),wr=smoothstep(.05,.17,c.r-c.g)*(1.-wb),wo=1.-max(wb,wr);
+ float f0=fr(pr),f1=fr(pr-.65),f2=fr(pr-1.15),f3=fr(pr-1.6);float a0=smoothstep(.0,.03,f0-d),a1=smoothstep(.0,.012,f1-d),a2=smoothstep(.0,.012,f2-d),a3=smoothstep(.0,.012,f3-d);
+ float on=wb*a1+wr*a2+wo*a3;vec3 o=mix(pap,vec3(.13,.10,.15),line*a0*.9*(1.-on));o=mix(o,c*mix(vec3(1),pap/vec3(.957,.905,.785),.5),on);
+ float wet=(smoothstep(.05,.0,abs(f1-d-.02))*wb+smoothstep(.05,.0,abs(f2-d-.02))*wr+smoothstep(.05,.0,abs(f3-d-.02))*wo)*.35;o*=1.-wet;
+ float blot=smoothstep(.0,.02,.15*min(1.,asp*.9)*smoothstep(0.,.25,pr)*(1.-smoothstep(.6,1.6,pr))-d)*(1.-smoothstep(1.1,1.7,pr));o=mix(o,vec3(.12,.09,.14),blot);return o;}
+void main(){if(pr<7.){vec3 c=blocks(s);gl_FragColor=vec4(c,1);return;}vec3 c;vec2 px=1./vec2(gl_FragCoord.xy/max(s,vec2(1e-4)));
  if(m<.001)c=pic(A,ua,fa,wat.x,s);
  else if(m>.999)c=pic(B,ub,fb_,wat.y,s);
  else if(ink>.5){vec3 a=pic(A,ua,fa,wat.x,s),b=pic(B,ub,fb_,wat.y,s);float d=dis(s,asp,m);c=mix(a,b,smoothstep(-.004,.012,d));float e=smoothstep(.09,0.,abs(d))*step(d,.012)+smoothstep(.022,0.,abs(d));c=mix(c,vec3(.11,.08,.13),clamp(e,0.,1.)*.9);}
@@ -144,8 +180,18 @@ function size(){D=Math.min(devicePixelRatio||1,small?2:1.75);const w=cv.clientWi
 let goal=0,pos=0,vel=0,mx=0,my=0,tmx=0,tmy=0,jump=0,ph=0,fl=0;
 const track=$('track');function read(){goal=cl(scrollY/(track.offsetHeight-$('stage').offsetHeight))}addEventListener('scroll',read,{passive:true});
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){tmx=e.clientX/innerWidth-.5;tmy=e.clientY/innerHeight-.5}});
-$('stage').addEventListener('click',e=>{if(e.target.closest('.p,nav'))return;jump=1;burst(hero.x*W,hero.y*H,14);if(cur===3)rocket(e.clientX/innerWidth,e.clientY/cv.clientHeight,1.3)});
+$('stage').addEventListener('click',e=>{if(e.target.closest('.p,nav'))return;if(tau<2)return;jump=1;burst(hero.x*W,hero.y*H,14);if(cur===3)rocket(e.clientX/innerWidth,e.clientY/cv.clientHeight,1.3)});
 function rocket(x,y,k=1){const hue=Math.random();works.push({x,y,t:0,n:18+Math.random()*12|0,r:(.13+Math.random()*.15)*k,c:hue<.6?[.93,.42,.28]:[.98,.86,.60]})}
+/* tau: seconds since the first tap; -1 = blank sheet, 99 = opening skipped */
+let tau=-1,ck=[.5,.5];const mo=[-1,-1],root=document.documentElement;
+const flock=[...Array(13)].map((_,j)=>({a:j*2.399+.4,h:.05+.065*(j/12),d:.12+j*.075,v:.55+Math.random()*.35,b:(Math.random()-.5)*1.6}));
+function start(x,y){if(tau>=0||!ready)return;scrollTo(0,0);ck=[x,y];tau=reduce?3:0;root.classList.add('go');burst(x*W,y*H,26)}
+function skip(){tau=99;root.classList.add('go','open');root.classList.remove('lock')}
+$('stage').addEventListener('pointermove',e=>{if(tau<0&&e.pointerType==='mouse'){mo[0]=e.clientX/cv.clientWidth;mo[1]=e.clientY/cv.clientHeight}});
+$('stage').addEventListener('click',e=>{if(tau<0){e.stopImmediatePropagation();const k=e.clientX||e.clientY;start(k?e.clientX/cv.clientWidth:.5,k?e.clientY/cv.clientHeight:.5)}},true);
+/* someone who scrolls before tapping gets the opening too */
+for(const t of['wheel','touchmove'])addEventListener(t,e=>{if(root.classList.contains('lock')){e.preventDefault();if(t==='touchmove'||Math.abs(e.deltaY)>2)start(.5,.5)}},{passive:false});
+addEventListener('keydown',e=>{if(tau<0&&['ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();start(.5,.5)}});
 const hero={x:.5,y:.6};const feathers=[];
 function burst(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=(.15+Math.random()*.5)*H;feathers.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-.1*H,r:Math.random()*6,w:(Math.random()-.5)*6,l:.012+Math.random()*.022,t:0,d:1.6+Math.random()*1.6})}if(feathers.length>160)feathers.splice(0,feathers.length-160)}
 const papers=[...Array(26)].map((_,i)=>({x:Math.random(),y:Math.random()*.62+.03,s:.5+Math.random(),r:Math.random()*6,v:.5+Math.random()*.9,k:Math.random()*6}));
@@ -154,24 +200,26 @@ const rain=[...Array(110)].map(()=>({x:Math.random()*1.5,y:Math.random(),v:1.5+M
 function view(s,t){const x=TX[s.t].v,r=x.r,A=W/H,z=1/lerp(s.zoom,s.zoom2||s.zoom,t);let w=1,h=1;if(r>A)w=A/r;else h=r/A;w*=z;h*=z;const e=t;const n=A<.8?s.pp:s.pan,px=lerp(n[0],n[2],e),py=lerp(n[1],n[3],e);const ox=(1-w)*px,oy=(1-h)*py;return[cl(ox+mx*.012,0,1-w),cl(oy-my*.012,0,1-h),w,h]}
 function near(s,t){const v=view(s,t),room=Math.min(v[0],1-v[0]-v[2]);return cl(-mx*.02,-room,room)}
 let prev=performance.now(),T=0,ready=false;
-function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-prev)/1000);prev=now;if(!ready||document.hidden)return;T+=dt;size();
+function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-prev)/1000);prev=now;if(!ready||document.hidden)return;T+=dt;size();if(tau>=0&&tau<9){tau+=dt;if(tau>2.3&&!root.classList.contains('open'))root.classList.add('open');if(tau>2.9)root.classList.remove('lock')}if(tau<2.9)goal=0;
  const o=pos;pos+=(goal-pos)*(1-Math.exp(-dt*(reduce?30:5)));vel+=((pos-o)/dt-vel)*(1-Math.exp(-dt*8));mx+=(tmx-mx)*.06;my+=(tmy-my)*.06;jump=Math.max(0,jump-dt*1.6);
  let i=S.findIndex(s=>pos<s.b);if(i<0)i=S.length-1;const s=S[i],lt=(pos-s.a)/(s.b-s.a),nx=S[i+1];M=nx?cl((lt-DW)/(1-DW)):0;
  /* each scene keeps panning through its fade in and out */
  const tt=(k,p)=>{const c=S[k],a=k?S[k-1].b-(S[k-1].b-S[k-1].a)*(1-DW):c.a;return cl((p-a)/(c.b-a))};
  const t0=tt(i,pos),t1=nx?tt(i+1,pos):0,A=TX[s.t].v,B=nx?TX[nx.t].v:A;
  gl.disable(gl.BLEND);gl.useProgram(PF.p);const L=PF.L;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,A.t);gl.uniform1i(L.A,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,B.t);gl.uniform1i(L.B,1);
- const va=view(s,t0),vb=nx?view(nx,t1):va;gl.uniform4f(L.ua,...va);gl.uniform4f(L.ub,...vb);gl.uniform2f(L.fa,near(s,t0),0);gl.uniform2f(L.fb_,nx?near(nx,t1):0,0);gl.uniform2f(L.wat,s.w,nx?nx.w:0);gl.uniform1f(L.ink,nx&&nx.ink?1:0);gl.uniform1f(L.m,M);gl.uniform1f(L.T,T);gl.uniform1f(L.asp,W/H);
+ const va=view(s,t0),vb=nx?view(nx,t1):va;gl.uniform4f(L.ua,...va);gl.uniform4f(L.ub,...vb);gl.uniform2f(L.fa,near(s,t0),0);gl.uniform2f(L.fb_,nx?near(nx,t1):0,0);gl.uniform2f(L.wat,s.w,nx?nx.w:0);gl.uniform1f(L.ink,nx&&nx.ink?1:0);gl.uniform1f(L.pr,tau);gl.uniform2f(L.ck,ck[0],1-ck[1]);gl.uniform2f(L.mo,mo[0],1-mo[1]);gl.uniform2f(L.tx,3/2200,3/1468);gl.uniform1f(L.m,M);gl.uniform1f(L.T,T);gl.uniform1f(L.asp,W/H);
  gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.disableVertexAttribArray(1);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  const port=W/H<.8,U=Math.min(H,W*1.25),sp=reduce?0:1,speed=cl(vel*34,-1.6,1.6);
  /* ---- the crow ---- */
- const hop=Math.sin(Math.min(1,jump)*Math.PI),a0=port?s.cp:s.c,a1=nx?(port?nx.cp:nx.c):a0,mv=ss(0,1,M),last=S.length-1,land=i===last?ss(.30,.62,lt):0;born=Math.min(1,born+dt*.7);
+ const hop=Math.sin(Math.min(1,jump)*Math.PI),a0=port?s.cp:s.c,a1=nx?(port?nx.cp:nx.c):a0,mv=ss(0,1,M),last=S.length-1,land=i===last?ss(.30,.62,lt):0;born=tau>9?1:ss(.1,1.5,tau);const fly=tau>9?1:ss(.25,2.6,tau),up=Math.sin(fly*Math.PI);
  fl+=dt*(5.2+Math.abs(speed)*7+hop*9);
  const cx=lerp(a0[0],a1[0],mv)+Math.sin(T*.37)*.022+mx*.06,cy=lerp(a0[1],a1[1],mv)+Math.sin(T*.9)*.028-hop*.07+my*.05-Math.sin(mv*Math.PI)*.05,ch=lerp(a0[2],a1[2],mv),halo=lerp(s.halo||0,nx?nx.halo||0:0,mv);
- const ex=port?.66:.72,ey=port?.36:.60;hero.x=lerp(cx,ex,land);hero.y=lerp(cy,ey-.08,land);const glide=cl(.75+.25*Math.sin(T*.8)+Math.abs(speed),0,1);
+ const ex=port?.66:.72,ey=port?.36:.60;hero.x=lerp(ck[0],lerp(cx,ex,land),fly)-up*.10;hero.y=lerp(ck[1],lerp(cy,ey-.08,land),fly)-up*.12;const glide=cl(.75+.25*Math.sin(T*.8)+Math.abs(speed),0,1);
  {const a=(i===0?ss(.3,1,M):1)*(1-land);if(a>.01)for(let j=0;j<4;j++){const w=.5+j*.37;P.crow.draw({x:hero.x+(j%2?-.13:.12)-j*.02+Math.sin(T*.5+j*2)*.03,y:hero.y-.13+j*.05+Math.sin(T*.7+w*4)*.03,h:U*(.10-.013*j),rot:-.62,t:T+j,ph:fl*1.08+j*1.7,flap:1,al:a,halo:halo*.7})}}
- if(land<1)P.crow.draw({x:hero.x,y:hero.y,h:U*ch*lerp(1,.75,land),rot:-.55-speed*.12+my*.3+land*.3,t:T,ph:fl,flap:glide,burn:1-ss(0,1,born),al:1-ss(.86,1,land),halo});
+ /* birds scatter out of the first ink drop, smallest first, on curved paths */
+ if(tau>=0&&tau<5&&!reduce)for(const b of flock){const t=tau-b.d;if(t<=0)continue;const r=b.v*(t*.55+t*t*.16),a=b.a+b.b*t*.35,x=ck[0]+Math.cos(a)*r*H/W*1.1,y=ck[1]+Math.sin(a)*r*.8-t*.05;P.crow.draw({x,y,h:U*b.h*ss(0,.5,t),rot:-.55+Math.sin(a)*.5,sx:Math.cos(a)<0?-1:1,t:T+b.a,ph:T*11+b.a*3,flap:1,al:1-ss(2.8,4.2,t)})}
+ if(tau>=0&&land<1)P.crow.draw({x:hero.x,y:hero.y,h:U*ch*lerp(1,.75,land)*lerp(.25,1,ss(.1,1.6,tau)),rot:-.55-up*.35-speed*.12+my*.3+land*.3,t:T,ph:fl,flap:glide,burn:1-ss(0,1,born),al:1-ss(.86,1,land),halo});
  if(land>.8){const a=ss(.86,1,land);wire(ey,a);P.sit.draw({x:ex,y:ey,ay:.955,ax:.62,h:U*(port?.30:.46),t:T,look:cl(-mx*.4+Math.sin(T*.7)*.10+(Math.sin(T*.31)>.8?.22:0),-.3,.3),fl:hop,al:a,halo:.5})}
  /* ---- spray off the great wave ---- */
  const wv=vis(1,i);if(wv>.02){const q=[];for(const p of foam){p.y+=dt*p.v*.10;p.x+=dt*p.v*(.05+.04*Math.sin(T*.8+p.k));if(p.y>1.02||p.x>1.05){p.y=.02+Math.random()*.4;p.x=.2+Math.random()*.6}const r=p.r*U*(1+.25*Math.sin(T*2+p.k)),x=p.x*W,y=(p.y+Math.sin(T*1.1+p.k)*.02)*H;for(let e=0;e<8;e++){const b=e*.7854,c=b+.7854;q.push(x,y,x+Math.cos(b)*r,y+Math.sin(b)*r,x+Math.cos(c)*r,y+Math.sin(c)*r)}}tris(q,[.98,.95,.86,wv])}
@@ -190,7 +238,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-prev)/
  for(let j=feathers.length;j--;){const p=feathers[j];p.t+=dt;if(p.t>p.d){feathers.splice(j,1);continue}const dr=Math.exp(-dt*2.2);p.vx*=dr;p.vy=p.vy*dr+dt*H*.10;p.x+=(p.vx+Math.sin(p.t*4+p.r)*H*.05)*dt;p.y+=p.vy*dt;p.r+=p.w*dt*.5;const l=p.l*U,c=Math.cos(p.r),q=Math.sin(p.r),pts=[];for(const[a,b]of[[-1,0],[-.4,-.22],[.4,-.2],[1.25,0],[.4,.17],[-.4,.2]])pts.push(p.x+(a*c-b*q)*l,p.y+(a*q+b*c)*l);poly(pts,[.13,.10,.15,1-ss(.6,1,p.t/p.d)])}
  /* ---- words ---- */
  const now_=M>.5?i+1:i;if(now_!==cur){cur=now_;const c=S[cur];stack('cap',c.cap);stack('yr',c.yr);document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.k.split(' ').includes(c.id)&&c.id!==''))}
- const op=i===0?cl(1-M*5):0;$('name').style.opacity=op;$('name').style.visibility=op?'visible':'hidden';$('slip').style.opacity=cl(Math.abs(M-.5)*4-1);$('hint').style.opacity=pos<.012?1:0;
+ const op=i===0?cl(1-M*5):0;$('name').style.opacity=op;$('name').style.display=op?'':'none';$('slip').style.opacity=cl(Math.abs(M-.5)*4-1);$('hint').classList.toggle('off',pos>.012);
  S.forEach((c,k)=>{if(!c.el)return;const on=(k===i&&M<.04&&(lt>.02||k===last))||(k===i+1&&M>.93);if(on!==c.on){c.on=on;c.el.classList.toggle('on',on)}})}
 function stack(id,t){$(id).replaceChildren(...[...t].map(c=>{const e=document.createElement('span');e.textContent=c;return e}))}
 function vis(k,i){return i===k?1-M:i===k-1?M:0}
@@ -203,8 +251,8 @@ document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>
  const show=()=>{const[w,r,a,o]=Q[k];$('qw').textContent=w;$('qr').textContent=r;$('qm').textContent='選出正確的意思';$('qo').replaceChildren(...o.map(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{const all=[...$('qo').children];all.forEach(x=>x.disabled=true);all.find(x=>x.textContent===a).classList.add('ok');if(t===a){run++;$('qm').textContent=run>1?`正解！連續答對 ${run} 題`:'正解！';for(let j=0;j<3+Math.min(run,5);j++)rocket((W/H<.8?.1:.45)+Math.random()*(W/H<.8?.8:.5),.08+Math.random()*.3,1.5)}else{run=0;b.classList.add('ng');$('qm').textContent=`答案是「${a}」`}setTimeout(()=>{k=(k+1)%Q.length;show()},1700)};return b}))};show()}
 $('copy').onclick=async()=>{const t=$('mail').textContent;try{await navigator.clipboard.writeText(t);$('copy').textContent='已複製'}catch(e){const r=document.createRange();r.selectNodeContents($('mail'));getSelection().removeAllRanges();getSelection().addRange(r);$('copy').textContent='已選取，請複製'}setTimeout(()=>$('copy').textContent='複製信箱',2400)};
 /* open on the first two prints, bring in the rest behind them */
-let cnt=0;const all=['redfuji','crow','wave','shono','hanabi','ejiri','katada','tokyo','crowsit'],up=()=>{$('load').firstChild.textContent='攤開版畫… '+Math.round(++cnt/all.length*100)+'%'};
-Promise.all(all.map(n=>load(n).then(up))).then(()=>{ready=true;if(location.hash.length>1)go(location.hash.slice(1));read();pos=goal;prev=performance.now();$('load').classList.add('off')}).catch(()=>{$('load').firstChild.textContent='圖片沒有載入成功，請重新整理。'});
-requestAnimationFrame(frame);window.__t={get pos(){return pos},get h(){return hero},get cur(){return cur},S,feathers,works,go};
+let cnt=0;const all=['redfuji','crow','wave','shono','hanabi','ejiri','katada','tokyo','crowsit'],up=()=>{$('load').firstChild.textContent='鋪紙… '+Math.round(++cnt/all.length*100)+'%'};
+Promise.all(all.map(n=>load(n).then(up))).then(()=>{ready=true;if(S.some(x=>x.id&&'#'+x.id===location.hash)||scrollY>innerHeight){skip();if(location.hash.length>1)go(location.hash.slice(1))}else scrollTo(0,0);read();pos=goal;prev=performance.now();$('load').classList.add('off')}).catch(()=>{$('load').firstChild.textContent='圖片沒有載入成功，請重新整理。'});
+requestAnimationFrame(frame);window.__t={get tau(){return tau},skip,get pos(){return pos},get h(){return hero},get cur(){return cur},S,feathers,works,go};
 })();
 </script></body></html>
