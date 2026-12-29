@@ -5,72 +5,99 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="好香的個人網站：應用日語系學生、活動企劃、日文單字遊戲 kotoba-matsuri 開發者。">
 <title>好香 Portfolio</title>
-<meta name="claude:search" content="日系祭典主題的個人作品集網站。首頁是在 Blender 組裝的低多邊形 3D 浮空小島，有鳥居、櫻花樹、小吃攤、燈籠、太鼓、柴犬和富士山，可以拖曳轉動視角、點場景裡的東西跳到各區塊，晚上燈籠會亮。往下是關於我、經歷、可試玩的日文單字小測驗、成就與聯絡方式。">
+<meta name="claude:search" content="可以玩的日系夜祭個人作品集網站。訪客操控一隻柴犬走過燈籠點亮的祭典街道，經過鳥居、單字攤位、企劃看板、遊戲攤位、繪馬和神社，每一站介紹主人的一段經歷，單字攤位可以玩日文單字小遊戲。場景在 Blender 組裝，用 three.js 即時繪製，下方有完整的文字版內容。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap">
 <style>
-/* Hero: a festival island put together in Blender, rendered live with three.js.
-   Below it, flat paper bands with thin rules: no glass cards, no pills, no glow. */
+/* Hero: a playable night festival (Blender scene, three.js). Visitors walk a shiba from stall to stall.
+   Below it, the same content as flat paper bands for reading. */
 :root{
   color-scheme:light;
-  --paper:#f3ede2;
-  --ink:#1e1916;
-  --muted:#6b5f56;
-  --line:rgba(30,25,22,.18);
-  --shu:#c8402b;
-  --ai:#232c55;
-  --ai-ink:#f3ede2;
+  --paper:#f3ede2; --ink:#1e1916; --muted:#6b5f56; --line:rgba(30,25,22,.18);
+  --shu:#c8402b; --ai:#232c55; --ai-ink:#f3ede2; --night:#141a36;
   --serif:"Noto Serif TC","Hiragino Mincho ProN","Yu Mincho",serif;
   --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;background:var(--paper)}
+html{scroll-behavior:smooth;background:var(--night)}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 var(--sans);overflow-x:clip}
 p{margin:0}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--shu);outline-offset:3px}
+button{font:inherit}
 .in{max-width:1180px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px))}
 
-/* ---------- hero ---------- */
-.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;color:var(--ink);
-  background:#cfe3ec url(still.jpg) 62% 50%/cover no-repeat}
-.hero.ready{background-image:linear-gradient(#bcd9e8,#e6eee8 72%,#f3ede2)}
-.hero.night{color:#f3ede2;background-image:linear-gradient(#0c1230,#1d2550 65%,#2c2a4a)}
-#stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
-#stage.drag{cursor:grabbing}
+/* ---------- game hero ---------- */
+.hero{position:relative;height:100svh;min-height:540px;overflow:hidden;background:#141a36 url(still.jpg) 50% 50%/cover no-repeat;color:#f3ede2;user-select:none;-webkit-user-select:none}
+.hero.ready{background-image:none}
+.hero.day{background-color:#bcd9e8;color:var(--ink)}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #stage.hot{cursor:pointer}
-.bar{position:absolute;z-index:3;top:0;left:0;right:0;padding-top:env(safe-area-inset-top,0px)}
-.bar .in{display:flex;align-items:center;gap:24px;height:68px}
-.logo{font:900 20px/1 var(--serif);text-decoration:none;display:flex;align-items:center;gap:10px}
+.hud{position:absolute;z-index:4;left:0;right:0;top:0;padding-top:env(safe-area-inset-top,0px);pointer-events:none}
+.hud .in{display:flex;align-items:center;gap:20px;height:64px}
+.hud a,.hud button{pointer-events:auto}
+.logo{font:900 20px/1 var(--serif);text-decoration:none;display:flex;align-items:center;gap:10px;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.day .logo{text-shadow:none}
 .seal{display:inline-grid;place-items:center;width:30px;height:30px;background:var(--shu);color:#fff;font:900 12px/1 var(--serif);writing-mode:vertical-rl;border-radius:2px}
-.bar nav{margin-left:auto;display:flex;gap:22px;font-size:15px}
-.bar nav a{text-decoration:none;padding:4px 0;border-bottom:1px solid transparent}
-.bar nav a:hover{border-color:currentColor}
-.toggle{font:inherit;font-size:14px;background:none;color:inherit;border:1px solid currentColor;border-radius:2px;padding:4px 12px;cursor:pointer;min-height:36px}
-.name{position:absolute;z-index:2;left:max(20px,calc(50% - 570px));top:120px;pointer-events:none;display:flex;gap:16px;align-items:flex-start}
-.name h1{writing-mode:vertical-rl;font:900 clamp(84px,11vw,150px)/1 var(--serif);margin:0;letter-spacing:.04em}
-.name .sub{writing-mode:vertical-rl;font:600 16px/1.6 var(--serif);letter-spacing:.3em;opacity:.75;margin-top:6px}
-.intro{position:absolute;z-index:2;left:max(20px,calc(50% - 570px));bottom:calc(34px + env(safe-area-inset-bottom,0px));max-width:420px;display:flex;flex-direction:column;gap:12px;pointer-events:none}
-.intro .how{font-size:14px;opacity:.75}
-#load{font-size:14px;opacity:.8}
-.labels{position:absolute;inset:0;z-index:2;pointer-events:none}
-.lb{position:absolute;left:0;top:0;pointer-events:auto;text-decoration:none;font:700 14px/1 var(--sans);color:var(--ink);background:#fbf7ef;
-  border:1px solid rgba(30,25,22,.25);border-radius:2px;padding:8px 10px;white-space:nowrap;display:none;transition:background .15s,color .15s}
-.lb::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:14px;background:currentColor;opacity:.5}
-.lb small{font-weight:500;opacity:.6;margin-left:6px}
-.lb:hover,.lb.on{background:var(--shu);color:#fff;border-color:var(--shu)}
-.hero.night .lb{background:#1b2347;color:#f3ede2;border-color:rgba(243,237,226,.35)}
-.hero.night .lb:hover,.hero.night .lb.on{background:var(--shu);border-color:var(--shu)}
+.hud nav{margin-left:auto;display:flex;gap:20px;font-size:15px}
+.hud nav a{text-decoration:none;border-bottom:1px solid transparent;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.day .hud nav a{text-shadow:none}
+.hud nav a:hover{border-color:currentColor}
+.hb{background:rgba(20,26,54,.55);color:#f3ede2;border:1px solid rgba(243,237,226,.45);border-radius:2px;padding:0 12px;min-height:40px;font-size:14px;cursor:pointer;-webkit-backdrop-filter:none}
+.day .hb{background:rgba(251,247,239,.85);color:var(--ink);border-color:rgba(30,25,22,.3)}
+#menuBtn{display:none}
 
-/* ---------- sections ---------- */
+.hint{position:absolute;z-index:3;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);text-align:center;pointer-events:none;
+  font:600 16px/1.6 var(--serif);text-shadow:0 1px 10px rgba(0,0,0,.6);transition:opacity .6s;width:min(92vw,560px)}
+.day .hint{text-shadow:0 1px 8px rgba(255,255,255,.8)}
+.hint small{display:block;font:500 13px/1.6 var(--sans);opacity:.8}
+.hint.gone{opacity:0}
+.skip{position:absolute;z-index:4;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+#load{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);font:600 16px/1 var(--serif);text-shadow:0 1px 8px rgba(0,0,0,.6)}
+
+/* stop card: appears when the shiba reaches a stall */
+.card{position:absolute;z-index:5;left:max(24px,calc(50% - 570px));bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateY(16px);opacity:0;pointer-events:none;
+  width:min(92vw,440px);background:#fbf7ef;color:var(--ink);border-radius:3px;padding:20px 22px 18px;box-shadow:0 18px 50px rgba(0,0,0,.35);transition:opacity .25s,transform .25s}
+.card.on{opacity:1;transform:none;pointer-events:auto}
+.card .k{font:600 13px/1 var(--serif);color:var(--shu);letter-spacing:.12em}
+.card h3{font:900 24px/1.3 var(--serif);margin:8px 0 8px}
+.card p{font-size:15px;color:#4a4039}
+.card .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:2px;padding:0 16px;min-height:44px;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.main{background:var(--shu);border-color:var(--shu);color:#fff}
+.x{position:absolute;right:6px;top:6px;width:40px;height:40px;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--muted)}
+
+/* overlay for the quiz and the menu */
+.over{position:fixed;inset:0;z-index:20;background:rgba(10,12,28,.6);display:none;align-items:center;justify-content:center;padding:20px}
+.over.on{display:flex}
+.panel{background:var(--paper);color:var(--ink);width:min(100%,460px);border-radius:3px;padding:26px;position:relative;max-height:90svh;overflow:auto}
+.panel h2{font:900 26px/1.2 var(--serif);margin:0 0 14px}
+.menu a{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;font-size:17px}
+.menu a span{font:600 14px/1 var(--serif);color:var(--muted)}
+.menu .tp{margin-top:18px;font-size:13px;color:var(--muted)}
+.menu .tps{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+
+/* the stall's quiz */
+.quiz{background:var(--paper);color:var(--ink);padding:26px;border-radius:2px}
+.quiz .top{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.quiz .word{font:900 54px/1.1 var(--serif);margin-top:14px}
+.quiz .read{color:var(--shu);font-size:15px;margin-bottom:16px}
+.quiz .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quiz .opts button{font-size:16px;min-height:46px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:2px;cursor:pointer}
+.quiz .opts button:hover:not(:disabled){border-color:var(--ink)}
+.quiz .opts button.ok{background:#dcebd3;border-color:#5e8f4e}
+.quiz .opts button.ng{background:#f6d9d2;border-color:var(--shu)}
+.quiz .msg{min-height:1.8em;margin-top:10px;font-size:14px;font-weight:700}
+.panel .quiz{padding:0}
+
+/* ---------- reading sections ---------- */
 section{padding:110px 0}
 .head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:44px;padding-bottom:18px;border-bottom:1px solid var(--ink)}
 .head h2{font:900 clamp(32px,4.4vw,48px)/1.05 var(--serif);margin:0}
 .head span{font:600 16px/1 var(--serif);color:var(--muted);letter-spacing:.12em}
 .head .no{margin-left:auto;font:900 15px/1 var(--serif);color:var(--shu)}
 h3{font:700 20px/1.45 var(--sans);margin:0}
-
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:64px}
 .about dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:12px 24px;align-content:start}
 .about dt{color:var(--muted);font-size:15px}
@@ -82,14 +109,12 @@ h3{font:700 20px/1.45 var(--sans);margin:0}
 .sk i{display:block;height:3px;background:var(--line);position:relative}
 .sk i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--shu)}
 .sk span{color:var(--muted);font-size:14px}
-
 .rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .row{display:grid;grid-template-columns:10em minmax(0,1fr) 5em;gap:24px;padding:26px 0;border-bottom:1px solid var(--line)}
 .row .when{color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
 .row p{color:var(--muted);margin-top:4px}
 .row .st{font-size:14px;text-align:right;color:var(--muted)}
 .row .st.now{color:var(--shu);font-weight:700}
-
 .work{background:var(--ai);color:var(--ai-ink)}
 .work .head{border-color:var(--ai-ink)}
 .work .head span{color:rgba(243,237,226,.65)}
@@ -99,44 +124,31 @@ h3{font:700 20px/1.45 var(--sans);margin:0}
 .tag{font-size:14px;color:#ff8a73}
 .feat p{color:rgba(243,237,226,.8)}
 .feat .stack{margin-top:18px;font-size:14px;color:rgba(243,237,226,.65)}
-.quiz{background:var(--paper);color:var(--ink);padding:26px;border-radius:2px}
-.quiz .top{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.quiz .word{font:900 54px/1.1 var(--serif);margin-top:14px}
-.quiz .read{color:var(--shu);font-size:15px;margin-bottom:16px}
-.quiz .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.quiz button{font:inherit;font-size:16px;min-height:46px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:2px;cursor:pointer;transition:background .15s,border-color .15s}
-.quiz button:hover:not(:disabled){border-color:var(--ink)}
-.quiz button.ok{background:#dcebd3;border-color:#5e8f4e}
-.quiz button.ng{background:#f6d9d2;border-color:var(--shu)}
-.quiz button:disabled{cursor:default}
-.quiz .msg{min-height:1.8em;margin-top:10px;font-size:14px;font-weight:700}
 .others{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:72px;padding-top:32px;border-top:1px solid rgba(243,237,226,.25)}
 .others h3{margin:6px 0 8px}
 .others p{color:rgba(243,237,226,.75)}
-
 .awards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .aw{padding:30px 24px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
 .aw:first-child{border-left:0;padding-left:0}
 .aw .big{font:900 clamp(34px,4vw,48px)/1.1 var(--serif);color:var(--shu)}
 .aw p{color:var(--muted);font-size:15px}
 .aw.next .big{color:var(--muted)}
-
 .contact .mail{font:900 clamp(24px,4.4vw,52px)/1.2 var(--serif);word-break:break-all;margin:8px 0 24px}
 .contact p{color:var(--muted)}
-.copy{font:inherit;font-size:16px;font-weight:700;background:var(--ink);color:var(--paper);border:0;border-radius:2px;padding:12px 22px;cursor:pointer;min-height:46px}
-#copied{margin-left:12px;font-size:14px;color:#3d7a32;font-weight:700}
+.copy{font-size:16px;font-weight:700;background:var(--ink);color:var(--paper);border:0;border-radius:2px;padding:12px 22px;cursor:pointer;min-height:46px}
+.copied{margin-left:12px;font-size:14px;color:#3d7a32;font-weight:700}
 footer{border-top:1px solid var(--line);padding:28px 0 calc(28px + env(safe-area-inset-bottom,0px));font-size:14px;color:var(--muted)}
 footer .in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 @media (max-width:820px){
-  .bar nav{display:none}
-  .bar .toggle{margin-left:auto}
-  .name{top:84px}
-  .name h1{font-size:72px}
-  .name .sub{font-size:14px}
-  .intro{right:0;left:0;bottom:0;max-width:none;padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--paper) 22%)}
-  .hero.night .intro{background:linear-gradient(transparent,#1d2550 22%)}
-  .intro p{font-size:15px}
+  .hud nav{display:none}
+  #menuBtn{display:inline-block}
+  #timeBtn{margin-left:auto}
+  .hint{bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:15px}
+  .skip{right:50%;transform:translateX(50%)}
+  .card{left:12px;right:12px;width:auto;bottom:calc(78px + env(safe-area-inset-bottom,0px));padding:16px 18px 14px}
+  .card h3{font-size:20px;margin:6px 0}
+  .card p{font-size:14px;line-height:1.65}
   section{padding:80px 0}
   .about,.feat,.others{grid-template-columns:1fr;gap:36px}
   .row{grid-template-columns:1fr;gap:4px}
@@ -153,31 +165,45 @@ footer .in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <body>
 
 <header class="hero" id="hero">
-  <canvas id="stage" aria-label="3D 祭典小島，可以拖曳轉動"></canvas>
-  <div class="bar"><div class="in">
-    <a class="logo" href="#hero"><span class="seal" aria-hidden="true">好香</span>好香</a>
+  <canvas id="stage" aria-label="可以玩的夜祭場景：用方向鍵或拖曳畫面帶柴犬逛攤位"></canvas>
+  <div class="hud"><div class="in">
+    <a class="logo" href="#hero"><span class="seal" aria-hidden="true">好香</span>好香の祭り</a>
     <nav aria-label="主選單">
       <a href="#about">關於我</a><a href="#experience">經歷</a><a href="#work">作品</a><a href="#awards">成就</a><a href="#contact">聯絡</a>
     </nav>
-    <button class="toggle" id="toggle" type="button">夜祭り</button>
+    <button class="hb" id="timeBtn" type="button">昼</button>
+    <button class="hb" id="menuBtn" type="button" aria-haspopup="dialog">選單</button>
   </div></div>
-  <div class="name">
-    <h1>好香</h1>
-    <p class="sub">ことばと、まつりと、ゲーム。</p>
-  </div>
-  <div class="labels" id="labels">
-    <a class="lb" data-for="torii" href="#about">關於我<small>鳥居</small></a>
-    <a class="lb" data-for="sakura" href="#experience">經歷<small>櫻花樹</small></a>
-    <a class="lb" data-for="yatai" href="#work">作品・試玩<small>攤位</small></a>
-    <a class="lb" data-for="taiko" href="#awards">成就<small>太鼓</small></a>
-    <a class="lb" data-for="toro_a" href="#contact">聯絡<small>石燈籠</small></a>
-  </div>
-  <div class="intro">
-    <p>高科大應用日語系學生。喜歡遊戲，也喜歡把一群人聚在一起辦活動，最近自己做了一款日文單字遊戲。</p>
-    <p class="how">拖曳可以轉動小島，點場景裡的東西就能逛到各個區塊。燈籠和柴犬也點點看。</p>
-    <p id="load" aria-live="polite"></p>
+  <p id="load" aria-live="polite"></p>
+  <p class="hint" id="hint"><span id="hintMain">帶柴犬去逛祭典吧</span><small id="hintSub">方向鍵或 WASD 移動，也可以點地面</small></p>
+  <a class="hb skip" id="skip" href="#about" style="display:inline-flex;align-items:center;text-decoration:none">看文字版 ↓</a>
+  <div class="card" id="card" role="dialog" aria-live="polite" aria-labelledby="cardT">
+    <button class="x" id="cardX" type="button" aria-label="關閉">×</button>
+    <span class="k" id="cardK"></span>
+    <h3 id="cardT"></h3>
+    <p id="cardP"></p>
+    <div class="acts" id="cardA"></div>
   </div>
 </header>
+
+<div class="over" id="quizOver" role="dialog" aria-modal="true" aria-labelledby="quizH">
+  <div class="panel"><button class="x" type="button" data-close aria-label="關閉">×</button>
+    <h2 id="quizH">ことば祭り</h2><div class="quiz" data-quiz></div>
+    <p style="margin-top:14px;font-size:14px;color:var(--muted)">這是 kotoba-matsuri 的簡化版。完整版有帳號登入、雲端存檔和遊玩紀錄。</p>
+  </div>
+</div>
+<div class="over" id="menuOver" role="dialog" aria-modal="true" aria-labelledby="menuH">
+  <div class="panel menu"><button class="x" type="button" data-close aria-label="關閉">×</button>
+    <h2 id="menuH">選單</h2>
+    <a href="#about" data-close>關於我<span>わたしについて</span></a>
+    <a href="#experience" data-close>經歷<span>けいれき</span></a>
+    <a href="#work" data-close>作品<span>さくひん</span></a>
+    <a href="#awards" data-close>成就<span>じっせき</span></a>
+    <a href="#contact" data-close>聯絡<span>れんらく</span></a>
+    <p class="tp">或讓柴犬直接跑過去：</p>
+    <div class="tps" id="tps"></div>
+  </div>
+</div>
 
 <main>
   <section id="about"><div class="in">
@@ -211,13 +237,7 @@ footer .in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
         <p>自己設計開發的日文單字網頁遊戲。玩家可以註冊帳號、存檔，系統會記錄每次遊玩的結果，方便追蹤學習進度。右邊是簡化版，可以直接玩玩看。</p>
         <p class="stack">Supabase・帳號登入・雲端存檔・遊玩紀錄</p>
       </div>
-      <div class="quiz" aria-label="單字小測驗">
-        <div class="top"><span id="qNum">第 1 題</span><span id="qStreak">連續答對 0</span></div>
-        <div class="word" id="qWord">祭り</div>
-        <div class="read" id="qRead">まつり</div>
-        <div class="opts" id="qOpts"></div>
-        <div class="msg" id="qMsg" aria-live="polite"></div>
-      </div>
+      <div class="quiz" data-quiz aria-label="單字小測驗"></div>
     </div>
     <div class="others">
       <div><span class="tag">研究報告・15 頁</span><h3>高雄港的減碳轉型與智慧物流</h3><p>跨系三人小組。比較高雄港第七貨櫃中心與鹿特丹港的自動化、5G 與岸電做法，延伸到綠色航廊對台灣供應鏈的影響。</p></div>
@@ -234,240 +254,396 @@ footer .in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     <div class="head"><h2>一起聊聊吧</h2><span>れんらく</span><b class="no">伍</b></div>
     <p>想找我合作、實習，或聊日本和遊戲，都歡迎寫信給我。</p>
     <p class="mail" id="email">sean950419@gmail.com</p>
-    <button class="copy" id="copyBtn" type="button">複製信箱</button><span id="copied" aria-live="polite"></span>
+    <button class="copy" id="copyBtn" type="button">複製信箱</button><span class="copied" aria-live="polite"></span>
   </div></section>
 </main>
-<footer><div class="in"><span>© 2026 好香</span><span>首頁場景在 Blender 組裝。櫻花樹、花叢、岩石、草、攤位、食物和柴犬的模型來自 Quaternius 與 Kenney（CC0），已重新上色調整。</span></div></footer>
+<footer><div class="in"><span>© 2026 好香</span><span>場景在 Blender 組裝。櫻花樹、花叢、岩石、攤位、食物和柴犬的模型來自 Quaternius 與 Kenney（CC0），已重新上色調整。</span></div></footer>
 
 <script>
 {
+  const $=id=>document.getElementById(id);
   const skills=[['日語','JLPT N4',40],['英語','日常溝通',45],['活動企劃','3 場以上',75],['程式設計','做出 1 款遊戲',40],['簡報設計','Canva / Office',70]];
-  document.getElementById('skills').innerHTML=skills.map(([a,b,w])=>`<div class="sk"><b>${a}</b><i style="--w:${w}%"></i><span>${b}</span></div>`).join('');
+  $('skills').innerHTML=skills.map(([a,b,w])=>`<div class="sk"><b>${a}</b><i style="--w:${w}%"></i><span>${b}</span></div>`).join('');
   const rows=[
     ['2026 上學期起','實務專題：電動遊戲機研究','五人小組，由鳳氣至純平老師指導，正在定義研究主題。','進行中'],
     ['2026.05','應日系文化祭','以系學會副會長身分撰寫活動企劃、整理附件並跟輔導老師完成申請流程。','完成'],
     ['2025.12.22–24','應日系聖誕節活動','三天的全系活動。逐一聯繫系上老師，安排每位老師在下課時段的互動關卡，並到教室當面確認細節。','完成'],
     ['2025–2026','應日系系學會副會長','協助修訂系學會法規（會議時間、投票人數規定），負責對系辦與老師的溝通。','完成']];
-  document.getElementById('rows').innerHTML=rows.map(([w,t,d,s])=>`<li class="row"><span class="when">${w}</span><div><h3>${t}</h3><p>${d}</p></div><span class="st${s==='進行中'?' now':''}">${s}</span></li>`).join('');
+  $('rows').innerHTML=rows.map(([w,t,d,s])=>`<li class="row"><span class="when">${w}</span><div><h3>${t}</h3><p>${d}</p></div><span class="st${s==='進行中'?' now':''}">${s}</span></li>`).join('');
   const aw=[['第 4 名','Honest AI Jam 遊戲開發比賽','2026.12・《裝得很像人類》・74 件作品中總排名第 4，「主題」項第 1',''],
     ['甲等','專題小論文全國比賽','2022・大眾遊戲機市場分析',''],['N4','日本語能力試驗合格','JLPT',''],['N2','下一個目標','準備中',' next']];
-  document.getElementById('aw').innerHTML=aw.map(([b,t,d,c])=>`<div class="aw${c}"><span class="big">${b}</span><h3>${t}</h3><p>${d}</p></div>`).join('');
+  $('aw').innerHTML=aw.map(([b,t,d,c])=>`<div class="aw${c}"><span class="big">${b}</span><h3>${t}</h3><p>${d}</p></div>`).join('');
 
+  // word quiz, used in the stall's overlay and in the work section
   const Q=[
     {w:'祭り',r:'まつり',a:'祭典',o:['天氣','祭典','車站','朋友']},
     {w:'言葉',r:'ことば',a:'語言、詞語',o:['語言、詞語','花朵','手機','早餐']},
     {w:'花火',r:'はなび',a:'煙火',o:['花瓶','火車','煙火','夏天']},
+    {w:'提灯',r:'ちょうちん',a:'燈籠',o:['燈籠','雨傘','扇子','木屐']},
     {w:'夢',r:'ゆめ',a:'夢想',o:['雪','夢想','海','門']},
     {w:'仲間',r:'なかま',a:'夥伴',o:['中間','夥伴','房間','時間']},
+    {w:'屋台',r:'やたい',a:'小吃攤',o:['屋頂','舞台','小吃攤','車站']},
     {w:'挑戦',r:'ちょうせん',a:'挑戰',o:['朝鮮','挑戰','跳舞','調查']}];
-  let qi=0,n=1,streak=0;
-  const $=id=>document.getElementById(id);
-  function render(){
-    const q=Q[qi]; $('qWord').textContent=q.w; $('qRead').textContent=q.r; $('qNum').textContent='第 '+n+' 題'; $('qStreak').textContent='連續答對 '+streak; $('qMsg').textContent='';
-    $('qOpts').replaceChildren(...q.o.map(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.addEventListener('click',()=>answer(b,t));return b;}));
-  }
-  function answer(b,t){
-    const q=Q[qi],all=[...$('qOpts').children]; all.forEach(x=>x.disabled=true);
-    if(t===q.a){b.classList.add('ok');streak++;$('qMsg').style.color='#3d7a32';$('qMsg').textContent=streak>=3?'正解！已經連續答對 '+streak+' 題':'正解！';}
-    else{b.classList.add('ng');streak=0;$('qMsg').style.color='var(--shu)';all.find(x=>x.textContent===q.a).classList.add('ok');$('qMsg').textContent='答案是「'+q.a+'」，再試一題！';}
-    $('qStreak').textContent='連續答對 '+streak;
-    setTimeout(()=>{qi=(qi+1)%Q.length;n++;render();},1300);
-  }
-  render();
-
-  $('copyBtn').addEventListener('click',async()=>{
-    const t=$('email').textContent;
-    try{await navigator.clipboard.writeText(t);$('copied').textContent='已複製';}
-    catch(e){const r=document.createRange();r.selectNodeContents($('email'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copied').textContent='已選取，按 Ctrl+C 複製';}
-    setTimeout(()=>$('copied').textContent='',2200);
+  document.querySelectorAll('[data-quiz]').forEach(el=>{
+    el.innerHTML='<div class="top"><span class="n"></span><span class="s"></span></div><div class="word"></div><div class="read"></div><div class="opts"></div><div class="msg" aria-live="polite"></div>';
+    const q$=c=>el.querySelector('.'+c); let qi=0,n=1,streak=0;
+    function render(){
+      const q=Q[qi]; q$('word').textContent=q.w; q$('read').textContent=q.r; q$('n').textContent='第 '+n+' 題'; q$('s').textContent='連續答對 '+streak; q$('msg').textContent='';
+      q$('opts').replaceChildren(...q.o.map(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.addEventListener('click',()=>answer(b,t));return b;}));
+    }
+    function answer(b,t){
+      const q=Q[qi],all=[...q$('opts').children]; all.forEach(x=>x.disabled=true);
+      if(t===q.a){b.classList.add('ok');streak++;q$('msg').style.color='#3d7a32';q$('msg').textContent=streak>=3?'正解！已經連續答對 '+streak+' 題':'正解！';}
+      else{b.classList.add('ng');streak=0;q$('msg').style.color='var(--shu)';all.find(x=>x.textContent===q.a).classList.add('ok');q$('msg').textContent='答案是「'+q.a+'」，再試一題！';}
+      q$('s').textContent='連續答對 '+streak;
+      setTimeout(()=>{qi=(qi+1)%Q.length;n++;render();},1300);
+    }
+    render();
   });
+
+  window.copyMail=async(btn)=>{
+    const t='sean950419@gmail.com', out=btn.parentElement.querySelector('.copied');
+    try{await navigator.clipboard.writeText(t);out.textContent='已複製';}catch(e){out.textContent=t;}
+    setTimeout(()=>out.textContent='',2600);
+  };
+  $('copyBtn').addEventListener('click',e=>copyMail(e.currentTarget));
+
+  // overlays
+  const openOver=id=>{ $(id).classList.add('on'); $(id).querySelector('[data-close]').focus(); };
+  window.openOver=openOver;
+  document.querySelectorAll('.over').forEach(o=>{
+    o.addEventListener('click',e=>{ if(e.target===o||e.target.closest('[data-close]')) o.classList.remove('on'); });
+  });
+  addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.over.on').forEach(o=>o.classList.remove('on')); });
+  $('menuBtn').addEventListener('click',()=>openOver('menuOver'));
 }
 </script>
 
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
-const hero=document.getElementById('hero'), canvas=document.getElementById('stage'), load=document.getElementById('load');
+const $=id=>document.getElementById(id);
+const hero=$('hero'), canvas=$('stage'), load=$('load');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touch=matchMedia('(pointer: coarse)').matches;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+if(touch){ $('hintSub').textContent='按住畫面往想去的方向拖，柴犬就會走'; }
 
 let renderer=null;
-try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true}); }catch(e){}
-if(renderer) start();   // without WebGL the Blender still stays as the hero picture
+try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'}); }catch(e){}
+if(!renderer){ $('hint').classList.add('gone'); }
+else start();
 
 function start(){
-renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+const lowEnd = touch || innerWidth<820;
+renderer.setPixelRatio(Math.min(lowEnd?1.5:2, devicePixelRatio||1));
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
 
 const scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xe4eee9,45,130);
-const camera=new THREE.PerspectiveCamera(32,1,.1,300);
-const hemi=new THREE.HemisphereLight(0xe8f3ff,0x9aa978,1.7); scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff1dc,2.4); sun.position.set(8,14,9); sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:40}); sun.shadow.bias=-.0008; sun.shadow.normalBias=.03;
-scene.add(sun);
+const NIGHT={bg:0x141a36,fog:0x1b2246,hemiS:0x6d7fc4,hemiG:0x241f3a,hemiI:1.0,moon:0xa9b8ff,moonI:.7,exp:1.05};
+const DAY={bg:0xbcd9e8,fog:0xcfe2ea,hemiS:0xeaf4ff,hemiG:0x9aa978,hemiI:1.6,moon:0xfff1dc,moonI:2.3,exp:1.0};
+scene.background=new THREE.Color(NIGHT.bg);
+scene.fog=new THREE.Fog(NIGHT.fog,26,95);
+const camera=new THREE.PerspectiveCamera(42,1,.1,400);
+const hemi=new THREE.HemisphereLight(NIGHT.hemiS,NIGHT.hemiG,NIGHT.hemiI); scene.add(hemi);
+const moon=new THREE.DirectionalLight(NIGHT.moon,NIGHT.moonI); moon.castShadow=true;
+moon.shadow.mapSize.set(lowEnd?1024:2048,lowEnd?1024:2048); Object.assign(moon.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:60});
+moon.shadow.bias=-.0006; moon.shadow.normalBias=.04; scene.add(moon); scene.add(moon.target);
 
-const sg=new THREE.BufferGeometry(), sp=[];
-for(let i=0;i<500;i++){ const a=Math.random()*Math.PI*2, e=Math.random()*1.2+.1, r=110; sp.push(Math.cos(a)*Math.cos(e)*r, Math.sin(e)*r-10, Math.sin(a)*Math.cos(e)*r); }
-sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
-const stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xfff6e0,size:.5,transparent:true,opacity:.9,fog:false})); stars.visible=false; scene.add(stars);
+// stars and fireflies
+const starG=new THREE.BufferGeometry(), sp=[];
+for(let i=0;i<700;i++){ const a=Math.random()*Math.PI*2, e=.05+Math.random()*1.3, r=180; sp.push(Math.cos(a)*Math.cos(e)*r, Math.sin(e)*r, Math.sin(a)*Math.cos(e)*r); }
+starG.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+const stars=new THREE.Points(starG,new THREE.PointsMaterial({color:0xfff6e0,size:.7,transparent:true,opacity:.85,fog:false})); scene.add(stars);
 
-const island=new THREE.Group(); scene.add(island);
-const hot={}, lanterns=[], glowMats=[], lampLights=[];
-const target=new THREE.Vector3(0,1.3,0);
-let backdrop=null, shiba=null, hop=0;
+function glowTex(){
+  const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d');
+  const r=g.createRadialGradient(64,64,0,64,64,64); r.addColorStop(0,'rgba(255,200,130,1)'); r.addColorStop(.25,'rgba(255,150,80,.55)'); r.addColorStop(1,'rgba(255,120,60,0)');
+  g.fillStyle=r; g.fillRect(0,0,128,128); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const GLOW=glowTex();
+function glowSprite(scale){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0,fog:false})); s.scale.setScalar(scale); return s; }
 
-load.textContent='場景載入中…';
-new GLTFLoader().load('festival.glb', gltf=>{
-  const root=gltf.scene;
+const ff=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xffe9a0,size:.09,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));
+const ffN=lowEnd?40:90, ffP=new Float32Array(ffN*3), ffS=[];
+for(let i=0;i<ffN;i++){ ffS.push({x:(Math.random()-.5)*26,z:(Math.random()-.5)*26,y:.4+Math.random()*2.2,p:Math.random()*6}); }
+ff.geometry.setAttribute('position',new THREE.BufferAttribute(ffP,3)); scene.add(ff);
+
+/* ---------- load the Blender scene ---------- */
+const world=new THREE.Group(); scene.add(world);
+const lanterns=[], lamps=[], hot={}; let shiba=null, nameLan=[];
+const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+load.textContent='祭典準備中…';
+const fontsReady=document.fonts?document.fonts.load('900 64px "Noto Serif TC"','好香ことば遊戲企劃繪馬願神社聖誕節活動文化祭合格日本で働く'):Promise.resolve();
+loader.load('festival.glb', async gltf=>{
+  await fontsReady.catch(()=>{});
+  const root=gltf.scene; world.add(root);
   root.traverse(o=>{
-    if(o.isMesh){ o.castShadow=true; o.receiveShadow=true;
-      const m=o.material; if(m && /lantern|glow/.test(m.name) && !glowMats.includes(m)){ m.userData.base=m.emissiveIntensity; glowMats.push(m); } }
-    if(/^(torii|sakura|yatai|taiko|toro_a|toro_b|shiba)$/.test(o.name)) hot[o.name]=o;
-    if(/^lantern_\d+$/.test(o.name)) lanterns.push({o,a:0,b:0,va:0,vb:0,ph:Math.random()*6});
+    if(o.isMesh){
+      o.castShadow=true; o.receiveShadow=true;
+      const m=o.material;
+      if(m){ m.flatShading=true; if(/sakura/.test(m.name)){ m.side=THREE.DoubleSide; m.emissive=new THREE.Color(0x3a1424); } m.needsUpdate=true; }
+    }
+    if(/^lantern_\d+$/.test(o.name)) lanterns.push({o,a:0,b:0,va:0,vb:0,ph:Math.random()*6,lit:0,at:0,size:1.3});
+    if(/^namelan_\d$/.test(o.name)){ o.traverse(m=>{ if(m.isMesh&&m.material.name==='lantern_name') m.material.emissive=new THREE.Color(0xffb36b); }); const L={o,a:0,b:0,va:0,vb:0,ph:Math.random()*6,lit:0,at:0,size:4.2,big:true}; lanterns.push(L); nameLan.push(L); }
+    if(/^toro_\d_[lr]$/.test(o.name)) lamps.push(o);
+    if(/^(shiba|torii|kotoba|game|plan|ema|shrine|alien|backdrop)$/.test(o.name)) hot[o.name]=o;
   });
-  shiba=hot.shiba||null; if(shiba) shiba.userData.y0=shiba.position.y;
-  backdrop=root.getObjectByName('backdrop');
-  if(backdrop) backdrop.traverse(o=>{ if(o.isMesh){o.castShadow=false;o.receiveShadow=false;} });
-  island.add(root);
-  lanterns.filter((_,i)=>i%2===0).forEach(L=>{ const p=new THREE.PointLight(0xff9a5a,0,6,1.6); p.position.set(0,-.4,0); L.o.add(p); lampLights.push(p); });
-  ['toro_a','toro_b'].forEach(k=>{ if(hot[k]){ const p=new THREE.PointLight(0xffc070,0,4,1.6); p.position.set(0,1.1,0); hot[k].add(p); lampLights.push(p);} });
-  buildPetals();
-  hero.classList.add('ready'); load.textContent='';
-  applyMode(); resize(); requestAnimationFrame(frame);
-}, e=>{ if(e.total) load.textContent='場景載入中… '+Math.round(e.loaded/e.total*100)+'%'; },
-() => { load.textContent=''; });
+  root.getObjectByName('backdrop')?.traverse(o=>{ if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.material.fog=false;o.material.needsUpdate=true;bgMats.push(o.material);} });
+  root.getObjectByName('ground')&&(root.getObjectByName('ground').castShadow=false);
+  shiba=hot.shiba;
+  // the torii and the name-lantern frame fade when they stand between the camera and the shiba
+  [['torii',2.6],['name_frame',6.2]].forEach(([n,z])=>{ const o=root.getObjectByName(n); if(!o) return; const mats=[];
+    o.traverse(m=>{ if(m.isMesh){ m.material=m.material.clone(); m.material.transparent=true; mats.push(m.material);} }); fades.push({z,mats,v:1}); });
+  // each lantern gets its own material so they can light up one after another
+  lanterns.forEach(L=>{
+    L.o.traverse(m=>{ if(m.isMesh && /lantern/.test(m.material.name)){ m.material=m.material.clone(); m.material.emissiveIntensity=0; (L.mats||(L.mats=[])).push(m.material);} });
+    const s=glowSprite(L.size); s.position.set(0,L.big?-1.25:-.36,0); L.o.add(s); L.glow=s;
+    L.o.getWorldPosition(L.wp=new THREE.Vector3());
+  });
+  // warm point lights at the big lanterns, the stalls and the shrine
+  [[0,2.3,6.2],[-3.0,2.6,-1.0],[3.0,2.6,-1.0],[-3.0,2.6,-5.6],[3.0,2.6,-5.6],[0,2.6,-9.0]].forEach(([x,y,z],i)=>{
+    const p=new THREE.PointLight(0xffa060,0,i===0?11:8,1.7); p.position.set(x,y,z); p.userData.max=i===0?14:9; scene.add(p); pts.push(p);
+  });
+  lamps.forEach(t=>{ t.traverse(m=>{ if(m.isMesh&&m.material.name==='glow'){ m.material=m.material.clone(); m.material.emissiveIntensity=0; t.userData.mat=m.material; } });
+    const s=glowSprite(1.6); s.position.set(0,1.1,0); t.add(s); t.userData.glow=s; t.getWorldPosition(t.userData.wp=new THREE.Vector3()); });
+  addSigns(root);
+  addGrass(); addPetals(); addRings();
+  start0();
+}, e=>{ if(e.total) load.textContent='祭典準備中… '+Math.round(e.loaded/e.total*100)+'%'; }, ()=>{ load.textContent=''; });
+const pts=[], bgMats=[], fades=[];
 
-/* ---------- falling sakura petals ---------- */
-let petals=null, wind=0; const P=[]; const dummy=new THREE.Object3D();
-function buildPetals(){
-  const n=innerWidth<720?70:130;
-  petals=new THREE.InstancedMesh(new THREE.PlaneGeometry(.13,.09),new THREE.MeshStandardMaterial({color:0xf6b8c8,side:THREE.DoubleSide,roughness:.8}),n);
-  for(let i=0;i<n;i++) P.push(spawn({},true));
-  island.add(petals);
+/* ---------- crisp signs drawn on canvas ---------- */
+function textPlane(lines,w,h,opt={}){
+  const S=256, c=document.createElement('canvas'); c.width=Math.round(S*w); c.height=Math.round(S*h); const g=c.getContext('2d');
+  g.fillStyle=opt.bg||'#c8402b'; g.fillRect(0,0,c.width,c.height);
+  if(opt.border){ g.strokeStyle=opt.border; g.lineWidth=10; g.strokeRect(12,12,c.width-24,c.height-24); }
+  g.fillStyle=opt.fg||'#fff6e8'; g.textAlign='center'; g.textBaseline='middle';
+  const fs=opt.size||Math.min(c.height/(lines.length+.4), c.width/Math.max(...lines.map(l=>l.length))/1.05);
+  lines.forEach((l,i)=>{ g.font=`${i===0?900:600} ${i===0?fs:fs*.62}px "Noto Serif TC", serif`; g.fillText(l,c.width/2, c.height/2+(i-(lines.length-1)/2)*fs*.95); });
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.8,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.18}));
+  m.castShadow=true; return m;
 }
-function spawn(p,anywhere){
-  p.x=-2.9+(Math.random()-.5)*3.5; p.z=-1.7+(Math.random()-.5)*3.5; p.y=anywhere?Math.random()*4.4:3.4+Math.random()*1.2;
-  p.vy=.25+Math.random()*.3; p.vx=.15+Math.random()*.35; p.ph=Math.random()*6.3; p.rx=Math.random()*6; p.ry=Math.random()*6; p.s=.7+Math.random()*.6; p.rest=0; return p;
+function addSigns(root){
+  const put=(name,mesh,dz=.07)=>{ const mk=root.getObjectByName(name); if(!mk) return; mk.add(mesh); mesh.position.set(0,0,dz); };
+  put('sign_kotoba',textPlane(['ことば','單字攤'],1.5,.7));
+  put('sign_game',textPlane(['遊戲','ゲーム'],1.5,.7,{bg:'#26315f'}));
+  put('sign_plan',textPlane(['企劃','イベント'],1.7,.6,{bg:'#1e1916'}));
+  put('sign_ema',textPlane(['繪馬','願い'],1.6,.55));
+  put('sign_shrine',textPlane(['好香神社'],2.0,.6,{bg:'#1e1916',fg:'#f0c35a'}));
+  put('poster_a',textPlane(['聖誕節活動','2025.12.22–24'],.8,1.05,{bg:'#f3ede2',fg:'#c8402b'}),.1);
+  put('poster_b',textPlane(['文化祭','2026.05'],.8,1.05,{bg:'#f3ede2',fg:'#26315f'}),.1);
+  put('ema_wish_a',textPlane(['N2 合格'],.5,.34,{bg:'#e2c08a',fg:'#3b2a1a'}),.08);
+  put('ema_wish_b',textPlane(['日本で','働く'],.5,.34,{bg:'#e2c08a',fg:'#3b2a1a'}),.08);
 }
-function stepPetals(dt){
-  if(!petals) return;
-  P.forEach((p,i)=>{
-    if(!reduce){ p.ph+=dt*2;
-      if(p.vy){ p.y-=p.vy*dt; p.x+=(p.vx+Math.sin(p.ph)*.25+wind)*dt; p.z+=Math.cos(p.ph*.7)*.15*dt; p.rx+=dt*2.2; p.ry+=dt*1.4; }
-      if(p.y<.03 && p.vy){ p.y=.03; p.vy=0; }
-      if(!p.vy){ p.rest+=dt; if(p.rest>4) spawn(p,false); }
-      if(Math.hypot(p.x,p.z)>7) spawn(p,false); }
-    dummy.position.set(p.x,p.y,p.z); dummy.rotation.set(p.vy?p.rx:-Math.PI/2,p.ry,0); dummy.scale.setScalar(p.s); dummy.updateMatrix(); petals.setMatrixAt(i,dummy.matrix);
+
+/* ---------- grass that sways ---------- */
+const uTime={value:0};
+const COL=[ // circles [x,z,r] the shiba can't walk through (three.js coords)
+  [-4.2,-1.0,1.7],[-4.2,-5.6,1.7],[4.0,-.2,.55],[4.0,-1.8,.55],[4.0,-1.0,.5],[4.0,-4.8,.5],[4.0,-6.4,.5],[4.0,-5.6,.5],
+  [-2.0,2.6,.38],[2.0,2.6,.38],[-2.3,6.2,.3],[2.3,6.2,.3],
+  [-2.6,.2,.2],[2.6,.2,.2],[-2.6,-3.4,.2],[2.6,-3.4,.2],[-2.6,-7,.2],[2.6,-7,.2],
+  ...[9.5,4.4,-3.3,-8.0].flatMap(z=>[[-2.25,z,.42],[2.25,z,.42]]),
+  [-7.2,1,.6],[7.4,2.2,.6],[-7.6,-6.4,.6],[7.6,-7.2,.6],[-3.6,-13.4,.6],[4.2,-13.6,.6],[-8.8,8.6,.6],[8.6,8,.6],[-11,-2.5,.6],[11,-3.5,.6]];
+const RECT=[[-2.1,2.1,-12.0,-8.9]]; // shrine [x0,x1,z0,z1]
+function blocked(x,z,pad=0){ if(Math.hypot(x,z)>16) return true; for(const [cx,cz,r] of COL) if(Math.hypot(x-cx,z-cz)<r+pad) return true;
+  for(const [x0,x1,z0,z1] of RECT) if(x>x0-pad&&x<x1+pad&&z>z0-pad&&z<z1+pad) return true; return false; }
+function addGrass(){
+  const n=lowEnd?2600:7000;
+  const g=new THREE.ConeGeometry(.035,.34,3,1,true); g.translate(0,.17,0);
+  const m=new THREE.MeshLambertMaterial({color:0xffffff});
+  m.onBeforeCompile=sh=>{ sh.uniforms.uTime=uTime; sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\n float w=sin(uTime*1.7+instanceMatrix[3].x*.6+instanceMatrix[3].z*.4)*.09*position.y/.34; transformed.x+=w; transformed.z+=w*.5;'); };
+  const im=new THREE.InstancedMesh(g,m,n); const d=new THREE.Object3D(), c=new THREE.Color(); let k=0, tries=0;
+  while(k<n && tries<n*4){ tries++;
+    const a=Math.random()*Math.PI*2, r=Math.sqrt(Math.random())*15.5, x=Math.cos(a)*r, z=Math.sin(a)*r;
+    if(Math.abs(x)<1.9 && z<12 && z>-11.5) continue; if(blocked(x,z,.05)) continue;
+    d.position.set(x,0,z); d.rotation.set((Math.random()-.5)*.3,Math.random()*3,(Math.random()-.5)*.3); d.scale.set(1,.6+Math.random()*1.1,1); d.updateMatrix(); im.setMatrixAt(k,d.matrix);
+    c.setHSL(.26+Math.random()*.06,.38,.33+Math.random()*.12); im.setColorAt(k,c); k++; }
+  im.count=k; im.receiveShadow=true; world.add(im);
+}
+
+/* ---------- petals ---------- */
+let petals=null; const P=[], dummy=new THREE.Object3D();
+function addPetals(){
+  const n=lowEnd?80:180;
+  petals=new THREE.InstancedMesh(new THREE.PlaneGeometry(.12,.085),new THREE.MeshLambertMaterial({color:0xf8bfd0,side:THREE.DoubleSide,emissive:0x40202a}),n);
+  for(let i=0;i<n;i++) P.push(spawn({},true)); world.add(petals);
+}
+function spawn(p,any){ const c=shibaPos(); p.x=c.x+(Math.random()-.5)*20; p.z=c.z+(Math.random()-.5)*20-4; p.y=any?Math.random()*6:5+Math.random()*2;
+  p.vy=.35+Math.random()*.3; p.vx=.2+Math.random()*.3; p.ph=Math.random()*6; p.rx=Math.random()*6; p.s=.7+Math.random()*.6; return p; }
+function stepPetals(dt){ if(!petals) return;
+  P.forEach((p,i)=>{ p.ph+=dt*2; p.y-=p.vy*dt; p.x+=(p.vx+Math.sin(p.ph)*.3)*dt; p.rx+=dt*2.4; if(p.y<0) spawn(p,false);
+    dummy.position.set(p.x,p.y,p.z); dummy.rotation.set(p.rx,p.ph,0); dummy.scale.setScalar(p.s); dummy.updateMatrix(); petals.setMatrixAt(i,dummy.matrix); });
+  petals.instanceMatrix.needsUpdate=true; }
+
+/* ---------- stops ---------- */
+const STOPS=[
+  {id:'kotoba',at:[-2.2,-1.0],k:'ことば祭り',t:'單字攤：kotoba-matsuri',p:'我自己做的日文單字遊戲，可以註冊帳號、存檔、記錄遊玩結果。這裡有簡化版，現在就能玩。',
+    acts:[['玩單字遊戲',()=>openOver('quizOver'),1],['看作品介紹','#work']]},
+  {id:'plan',at:[2.4,-1.0],k:'企劃看板',t:'把一群人聚在一起',p:'應日系系學會副會長。辦過三天的全系聖誕節活動（2025.12）和文化祭（2026.05），從企劃書到聯絡老師都自己來。',acts:[['看經歷','#experience',1]]},
+  {id:'game',at:[-2.2,-5.6],k:'遊戲攤位',t:'頭獎：一隻假裝是人類的外星人',p:'我們做的遊戲《裝得很像人類》在 Honest AI Jam 拿到 74 件作品中第 4 名，「主題」項第 1。',acts:[['看成就','#awards',1]]},
+  {id:'ema',at:[2.4,-5.6],k:'繪馬',t:'我的願望',p:'高科大應用日語系三年級，JLPT N4。願望寫在繪馬上：考過 N2，到日本工作。',acts:[['看關於我','#about',1]]},
+  {id:'shrine',at:[0,-8.3],k:'好香神社',t:'投一封信給我',p:'想找我合作、實習，或聊日本和遊戲，都歡迎寫信：sean950419@gmail.com',acts:[['複製信箱',b=>copyMail(b),1],['看聯絡方式','#contact']],copy:true}
+];
+const rings=[];
+function addRings(){
+  STOPS.forEach(s=>{
+    const g=new THREE.RingGeometry(.62,.72,40); g.rotateX(-Math.PI/2);
+    const m=new THREE.MeshBasicMaterial({color:0xffc27a,transparent:true,opacity:.0,depthWrite:false,fog:false});
+    const r=new THREE.Mesh(g,m); r.position.set(s.at[0],.06,s.at[1]); world.add(r); rings.push(r); s.ring=r;
   });
-  petals.instanceMatrix.needsUpdate=true;
+  const tps=$('tps');
+  STOPS.forEach(s=>{ const b=document.createElement('button'); b.className='btn'; b.type='button'; b.textContent=s.k;
+    b.addEventListener('click',()=>{ $('menuOver').classList.remove('on'); route=[new THREE.Vector3(0,0,Math.min(pos.z,s.at[1]+1.2)),new THREE.Vector3(0,0,s.at[1]),new THREE.Vector3(s.at[0],0,s.at[1])]; goTo=route.shift(); hero.scrollIntoView({behavior:'smooth'}); }); tps.appendChild(b); });
 }
+let current=null, dismissed=null;
+const card=$('card');
+function showCard(s){
+  if(current===s) return; current=s;
+  if(!s){ card.classList.remove('on'); return; }
+  $('cardK').textContent=s.k; $('cardT').textContent=s.t; $('cardP').textContent=s.p;
+  const a=$('cardA'); a.replaceChildren();
+  s.acts.forEach(([label,act,main])=>{
+    let el;
+    if(typeof act==='string'){ el=document.createElement('a'); el.href=act; }
+    else { el=document.createElement('button'); el.type='button'; el.addEventListener('click',()=>act(el)); }
+    el.className='btn'+(main?' main':''); el.textContent=label; a.appendChild(el);
+  });
+  if(s.copy){ const sp=document.createElement('span'); sp.className='copied'; a.appendChild(sp); }
+  card.classList.add('on');
+}
+$('cardX').addEventListener('click',()=>{ dismissed=current; showCard(null); });
 
 /* ---------- day / night ---------- */
-let mode=store.get('heroMode')==='night'?'night':'day';
-const toggle=document.getElementById('toggle');
+let mode=store.get('festMode')==='day'?'day':'night';
 function applyMode(){
-  const night=mode==='night';
-  hero.classList.toggle('night',night);
-  toggle.textContent=night?'昼に戻る':'夜祭り';
-  toggle.setAttribute('aria-label',night?'切換成白天':'切換成晚上的祭典');
-  hemi.color.set(night?0x5a68b0:0xe8f3ff); hemi.groundColor.set(night?0x1c2240:0x9aa978); hemi.intensity=night?.55:1.7;
-  sun.color.set(night?0x9fb2ff:0xfff1dc); sun.intensity=night?.45:2.4; sun.position.set(night?-8:8,14,9);
-  scene.fog.color.set(night?0x1d2550:0xe4eee9);
-  stars.visible=night;
-  glowMats.forEach(m=>{ m.emissiveIntensity=night?(m.name==='glow'?4:2.6):(m.userData.base??.6); });
-  lampLights.forEach(l=>l.intensity=night?3:0);
-  if(reduce) draw();
+  const T=mode==='night'?NIGHT:DAY;
+  hero.classList.toggle('day',mode==='day');
+  $('timeBtn').textContent=mode==='night'?'昼':'夜'; $('timeBtn').setAttribute('aria-label',mode==='night'?'切換成白天':'切換成晚上');
+  scene.background.set(T.bg); scene.fog.color.set(T.fog); hemi.color.set(T.hemiS); hemi.groundColor.set(T.hemiG); hemi.intensity=T.hemiI;
+  moon.color.set(T.moon); moon.intensity=T.moonI; bgMats.forEach(m=>{ if(m.userData.c0===undefined) m.userData.c0=m.color.clone(); m.color.copy(m.userData.c0).multiplyScalar(mode==='night'?.38:1); }); renderer.toneMappingExposure=T.exp; stars.visible=ff.visible=mode==='night';
 }
-toggle.addEventListener('click',()=>{ mode=mode==='day'?'night':'day'; store.set('heroMode',mode); applyMode(); });
+$('timeBtn').addEventListener('click',()=>{ mode=mode==='night'?'day':'night'; store.set('festMode',mode); applyMode(); });
 
-/* ---------- camera: drag to orbit, gentle parallax ---------- */
-let az=.55, azT=.55, el=.48, elT=.48, R=19.5, dragging=false, downX=0, downY=0, moved=false, lastX=0, px=0, py=0;
+/* ---------- input ---------- */
+const keys={}; let route=[], goTo=null, joy=null, moved=0;
+addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,.over.on')) return;
+  const k=e.key.toLowerCase(); if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){ if(heroVisible){ keys[k]=true; goTo=null; route=[]; e.preventDefault(); } }
+  if((k==='e'||k==='enter') && current && heroVisible && document.activeElement===document.body){ const b=card.querySelector('.btn.main'); b&&b.click(); }
+});
+addEventListener('keyup',e=>{ keys[e.key.toLowerCase()]=false; });
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(), ground=new THREE.Plane(new THREE.Vector3(0,1,0),0), hitP=new THREE.Vector3();
+canvas.addEventListener('pointerdown',e=>{ canvas.setPointerCapture(e.pointerId); joy={x:e.clientX,y:e.clientY,dx:0,dy:0,t:performance.now(),id:e.pointerId}; });
+canvas.addEventListener('pointermove',e=>{
+  if(joy && e.pointerId===joy.id){ joy.dx=e.clientX-joy.x; joy.dy=e.clientY-joy.y; if(Math.hypot(joy.dx,joy.dy)>14) goTo=null; }
+  else if(!touch){ pickAt(e.clientX,e.clientY,false); }
+});
+const endJoy=e=>{ if(!joy||e.pointerId!==joy.id) return; const tap=Math.hypot(joy.dx,joy.dy)<10 && performance.now()-joy.t<400; joy=null; if(tap) pickAt(e.clientX,e.clientY,true); };
+canvas.addEventListener('pointerup',endJoy); canvas.addEventListener('pointercancel',endJoy);
+function pickAt(x,y,click){
+  const r=canvas.getBoundingClientRect(); ndc.set((x-r.left)/r.width*2-1, -(y-r.top)/r.height*2+1); ray.setFromCamera(ndc,camera);
+  const hits=ray.intersectObjects(lanterns.map(l=>l.o),true);
+  if(hits.length){ canvas.classList.add('hot'); if(click){ let o=hits[0].object; while(o&&!lanterns.find(l=>l.o===o)) o=o.parent; const L=lanterns.find(l=>l.o===o); if(L){ L.va+=4*(Math.random()<.5?-1:1); L.vb+=2*(Math.random()-.5);} } return; }
+  canvas.classList.remove('hot');
+  if(click && ray.ray.intersectPlane(ground,hitP)){ route=[]; goTo=hitP.clone(); }
+}
+
+/* ---------- shiba movement ---------- */
+const pos=new THREE.Vector3(0,0,9), vel=new THREE.Vector3(); let yaw=Math.PI, walkT=0, hop=0;
+function shibaPos(){ return pos; }
+let heroVisible=true;
+new IntersectionObserver(es=>{ heroVisible=es[0].isIntersecting; if(heroVisible&&!running) requestAnimationFrame(frame); },{threshold:.15}).observe(hero);
+
+function stepShiba(dt){
+  const dir=new THREE.Vector3();
+  if(keys.arrowup||keys.w) dir.z-=1; if(keys.arrowdown||keys.s) dir.z+=1; if(keys.arrowleft||keys.a) dir.x-=1; if(keys.arrowright||keys.d) dir.x+=1;
+  if(joy && Math.hypot(joy.dx,joy.dy)>14){ dir.set(joy.dx,0,joy.dy); }
+  if(!dir.lengthSq() && goTo){ dir.subVectors(goTo,pos).setY(0); if(dir.length()<.25){ goTo=route.length?route.shift():null; dir.set(0,0,0);} }
+  const speed=4.2;
+  if(dir.lengthSq()){ dir.normalize(); vel.lerp(dir.multiplyScalar(speed),Math.min(1,dt*10)); moved+=dt; }
+  else vel.multiplyScalar(Math.max(0,1-dt*10));
+  const nx=pos.x+vel.x*dt, nz=pos.z+vel.z*dt;
+  if(!blocked(nx,nz,.3)){ pos.x=nx; pos.z=nz; } else if(!blocked(nx,pos.z,.3)) pos.x=nx; else if(!blocked(pos.x,nz,.3)) pos.z=nz; else if(goTo && Math.abs(pos.x)>.3){ route.unshift(goTo); goTo=new THREE.Vector3(0,0,pos.z); } else { goTo=null; route=[]; }
+  const sp=Math.hypot(vel.x,vel.z);
+  if(sp>.2){ const want=Math.atan2(vel.x,vel.z); let d=want-yaw; d=Math.atan2(Math.sin(d),Math.cos(d)); yaw+=d*Math.min(1,dt*12); walkT+=dt*sp*3.2; }
+  if(shiba){
+    shiba.position.set(pos.x, Math.abs(Math.sin(walkT))*.07*Math.min(1,sp/2)+(hop>0?Math.sin((1-hop)*Math.PI)*.4:0), pos.z);
+    shiba.rotation.set(0,yaw+FACE,Math.sin(walkT)*.06*Math.min(1,sp/2));
+    if(hop>0) hop=Math.max(0,hop-dt*2.2);
+  }
+  if(moved>.6) $('hint').classList.add('gone');
+  // nearest stop
+  let best=null, bd=1e9; STOPS.forEach(s=>{ const d=Math.hypot(pos.x-s.at[0],pos.z-s.at[1]); if(d<bd){bd=d;best=s;} });
+  const near = bd<1.9 ? best : null;
+  if(near!==dismissed) { if(dismissed && near!==dismissed) dismissed=null; showCard(near); }
+  else if(!near) dismissed=null;
+  if(near && near!==lastNear) hop=1;
+  lastNear=near;
+}
+let lastNear=null;
+const FACE=0;
+
+/* ---------- camera ---------- */
+const camPos=new THREE.Vector3(), look=new THREE.Vector3(); let narrow=false;
+let OFF=new THREE.Vector3(0,6.2,8.6), LOOK=new THREE.Vector3(0,.8,-3);
 function resize(){
-  const w=hero.clientWidth, h=hero.clientHeight;
-  renderer.setSize(w,h,false); camera.aspect=w/h;
-  const narrow=w<820;
-  R = narrow ? 44 - Math.min(16,(w/h)*16) : 19.5;
-  camera.fov = narrow ? 34 : 30;
-  if(narrow) camera.setViewOffset(w,h,0,-h*.02,w,h); else camera.setViewOffset(w,h,-w*.12,0,w,h);
+  const w=hero.clientWidth,h=hero.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h;
+  narrow=w/h<.8; if(narrow){ camera.fov=52; OFF.set(0,9.2,11); LOOK.set(0,.6,-2.6); } else { camera.fov=42; OFF.set(0,7.6,9.6); LOOK.set(0,.8,-3.2); }
   camera.updateProjectionMatrix();
-  if(reduce) draw();
 }
 addEventListener('resize',resize);
-canvas.addEventListener('pointerdown',e=>{ dragging=true; moved=false; downX=lastX=e.clientX; downY=e.clientY; canvas.classList.add('drag'); });
-addEventListener('pointerup',e=>{ if(dragging && !moved) clickAt(e.clientX,e.clientY); dragging=false; canvas.classList.remove('drag'); });
-addEventListener('pointercancel',()=>{dragging=false;canvas.classList.remove('drag');});
-canvas.addEventListener('pointermove',e=>{
-  setNdc(e.clientX,e.clientY);
-  if(dragging){ const dx=e.clientX-lastX; lastX=e.clientX; if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>6) moved=true;
-    azT=Math.max(-.6,Math.min(1.6,azT-dx*.006)); wind=Math.max(-2,Math.min(2,wind-dx*.02)); if(reduce){az=azT;draw();} }
-  else hover();
-});
-canvas.addEventListener('pointerleave',()=>{ px=py=0; setHot(null); });
-function setNdc(x,y){ const r=canvas.getBoundingClientRect(); px=(x-r.left)/r.width*2-1; py=-(y-r.top)/r.height*2+1; }
 
-/* ---------- picking ---------- */
-const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
-function pick(){
-  ndc.set(px,py); ray.setFromCamera(ndc,camera);
-  for(const h of ray.intersectObject(island,true)){ let o=h.object;
-    while(o){ if(hot[o.name]===o) return {name:o.name}; const L=lanterns.find(l=>l.o===o); if(L) return {L}; o=o.parent; } }
-  return null;
+/* ---------- opening: lanterns light up one after another ---------- */
+let t0=0;
+function start0(){
+  hero.classList.add('ready'); load.textContent=''; applyMode(); resize();
+  camPos.copy(pos).add(OFF).add(new THREE.Vector3(0,3,4)); look.copy(pos).add(LOOK);
+  t0=performance.now();
+  // order: the two name lanterns first, then the street from near to far
+  const order=[...lanterns].sort((a,b)=>(b.big?1:0)-(a.big?1:0)||b.wp.z-a.wp.z);
+  order.forEach((L,i)=>L.at=(L.big?.25+i*.35:1.0+(i-2)*.07));
+  lamps.forEach(t=>t.userData.at=1.0+(9.5-t.userData.wp.z)*.09);
+  requestAnimationFrame(frame);
 }
-function setHot(name){ canvas.classList.toggle('hot',!!name); document.querySelectorAll('.lb').forEach(a=>a.classList.toggle('on',a.dataset.for===name)); }
-function hover(){ const p=pick(); if(p&&p.L){ setHot('lantern'); p.L.va+=.5*(Math.random()<.5?-1:1); } else setHot(p?p.name:null); }
-function clickAt(x,y){
-  setNdc(x,y); const p=pick(); if(!p) return;
-  if(p.L){ p.L.va+=4*(Math.random()<.5?-1:1); p.L.vb+=2*(Math.random()-.5); return; }
-  if(p.name==='shiba'){ hop=1; return; }
-  const link=document.querySelector(`.lb[data-for="${p.name}"]`);
-  if(link) document.querySelector(link.getAttribute('href')).scrollIntoView({behavior:reduce?'auto':'smooth'});
-}
-
-/* ---------- labels follow their objects ---------- */
-const labels=[...document.querySelectorAll('.lb')], v=new THREE.Vector3(), box=new THREE.Box3();
-function placeLabels(){
-  const w=hero.clientWidth, h=hero.clientHeight;
-  labels.forEach(a=>{
-    const o=hot[a.dataset.for]; if(!o){ a.style.display='none'; return; }
-    box.setFromObject(o); const top=a.dataset.for==='sakura'?box.min.y+(box.max.y-box.min.y)*.55:box.max.y+.2; v.set((box.min.x+box.max.x)/2, top, (box.min.z+box.max.z)/2).project(camera);
-    const x=(v.x+1)/2*w, y=(1-v.y)/2*h;
-    if(v.z>1||x<40||x>w-40||y<90||y>h-20){ a.style.display='none'; return; }
-    a.style.display='block'; a.style.transform=`translate(${x.toFixed(1)}px,${(y-14).toFixed(1)}px) translate(-50%,-100%)`;
-  });
+function lightUp(t){
+  const k=(t-t0)/1000, night=mode==='night';
+  lanterns.forEach(L=>{ const target=(reduce||k>L.at)?1:0; L.lit+= (target-L.lit)*.12;
+    const fv=L.big&&fades[1]?fades[1].v:1; const e=(night?(L.big?2.2:2.6):.5)*L.lit*fv; L.mats&&L.mats.forEach(m=>{ m.emissiveIntensity=e; if(L.big){ m.transparent=true; m.opacity=fv; m.depthWrite=fv>.9; } }); L.glow.material.opacity=(night?.9:.25)*L.lit*fv; });
+  lamps.forEach(tl=>{ const on=(reduce||k>tl.userData.at)?1:0; const m=tl.userData.mat; if(m) m.emissiveIntensity+=((night?4:1)*on-m.emissiveIntensity)*.12; tl.userData.glow.material.opacity+=((night?.8:.2)*on-tl.userData.glow.material.opacity)*.12; });
+  pts.forEach((p,i)=>{ const on=(reduce||k>(i===0?.6:1.4+i*.15))?1:0; p.intensity+=((night?p.userData.max:0)*on-p.intensity)*.08; });
+  rings.forEach((r,i)=>{ r.material.opacity=(k>2.2?1:0)*(.45+.25*Math.sin(t/400+i)); });
 }
 
 /* ---------- loop ---------- */
-let last=performance.now(), visible=true, running=false;
-new IntersectionObserver(es=>{ visible=es[0].isIntersecting; if(visible&&!reduce&&!running&&petals) requestAnimationFrame(frame); }).observe(hero);
-function draw(){
-  camera.position.set(target.x+Math.sin(az)*Math.cos(el)*R, target.y+Math.sin(el)*R, target.z+Math.cos(az)*Math.cos(el)*R);
-  camera.lookAt(target); renderer.render(scene,camera); placeLabels();
-}
+let last=performance.now(), running=false;
 function frame(t){
   running=true;
-  const dt=Math.min(.05,(t-last)/1000); last=t;
-  if(!reduce){
-    if(!dragging) azT+=(0.55+px*.12-azT)*dt*.6;
-    elT=.48+py*.05;
-    az+=(azT-az)*Math.min(1,dt*5); el+=(elT-el)*Math.min(1,dt*4);
-    island.position.y=Math.sin(t/1600)*.12;
-    if(backdrop) backdrop.position.y=-island.position.y*.6;
-    wind*=.97;
-    lanterns.forEach(L=>{
-      const breeze=Math.sin(t/900+L.ph)*.02+wind*.01;
-      L.va+=(-18*(L.a-breeze)-2.2*L.va)*dt; L.a+=L.va*dt;
-      L.vb+=(-18*L.b-2.2*L.vb)*dt; L.b+=L.vb*dt;
-      L.o.rotation.z=L.a*.5; L.o.rotation.x=L.b*.5;
-    });
-    if(shiba && hop>0){ hop=Math.max(0,hop-dt*1.6); const k=Math.sin((1-hop)*Math.PI*2); shiba.position.y=shiba.userData.y0+Math.max(0,k)*.35; shiba.rotation.y+=dt*(hop>0?6.3*1.6:0); }
-  }
-  stepPetals(dt);
-  draw();
-  if(visible && !reduce) requestAnimationFrame(frame); else running=false;
+  const dt=Math.min(.1,(t-last)/1000); last=t; uTime.value=t/1000;
+  stepShiba(dt);
+  // camera follows
+  const lift=(narrow&&current)?3.2:0; const wantC=pos.clone().add(OFF).add(new THREE.Vector3(0,0,lift)), wantL=pos.clone().add(LOOK).add(new THREE.Vector3(0,0,lift));
+  camPos.lerp(wantC,Math.min(1,dt*(reduce?20:3.2))); look.lerp(wantL,Math.min(1,dt*4));
+  camera.position.copy(camPos); camera.lookAt(look);
+  moon.position.set(pos.x+10,22,pos.z+8); moon.target.position.set(pos.x,0,pos.z-3);
+  lightUp(t);
+  fades.forEach(f=>{ const want=(pos.z<f.z+.3 && pos.z>f.z-5.5)?.22:1; f.v+=(want-f.v)*Math.min(1,dt*6); f.mats.forEach(m=>{ m.opacity=f.v; m.depthWrite=f.v>.9; }); });
+  if(current) $('hint').classList.add('gone');
+  lanterns.forEach(L=>{ const br=reduce?0:Math.sin(t/900+L.ph)*.03; L.va+=(-16*(L.a-br)-2*L.va)*dt; L.a+=L.va*dt; L.vb+=(-16*L.b-2*L.vb)*dt; L.b+=L.vb*dt; L.o.rotation.z=L.a*(L.big?.25:.5); L.o.rotation.x=L.b*(L.big?.25:.5);
+    if(!L.big && Math.hypot(pos.x-L.wp.x,pos.z-L.wp.z)<.9 && Math.hypot(vel.x,vel.z)>1) L.va+=vel.x*dt*.6; });
+  if(!reduce){ stepPetals(dt);
+    ffS.forEach((f,i)=>{ f.p+=dt; ffP[i*3]=f.x+Math.sin(f.p*.7)*.8; ffP[i*3+1]=f.y+Math.sin(f.p*1.3)*.3; ffP[i*3+2]=f.z+Math.cos(f.p*.5)*.8; });
+    ff.geometry.attributes.position.needsUpdate=true; ff.material.opacity=.5+.4*Math.sin(t/300); }
+  renderer.render(scene,camera);
+  if(heroVisible) requestAnimationFrame(frame); else running=false;
 }
+window.__fest={pos,keys,get current(){return current},STOPS}; // for testing
 }
 </script>
 </body>

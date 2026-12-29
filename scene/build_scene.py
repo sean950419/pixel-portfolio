@@ -78,66 +78,6 @@ GLOW  = mat('glow',  '#ffd28a', emit=3.0)
 GOLD  = mat('gold',  '#d4a640', rough=.4, metal=.3)
 DANGO = [mat('d1','#f6a8bb'), mat('d2','#fbf4ea'), mat('d3','#9cc77a')]
 
-# ---------- floating island ----------
-cyl(6.0, .35, (0,0,-.175), GRASS, v=28, name='ground')
-cyl(6.0, 1.4, (0,0,-1.05), EARTH, v=28, r2=5.3)
-cyl(5.3, 3.2, (0,0,-3.35), ROCK, v=14, r2=.6)
-# path of stepping stones from the front edge, through the torii, to the stall
-pts = [(-.2,-5.4),(0,-4.6),(.15,-3.8),(.1,-3.0),(.35,-2.2),(.7,-1.45),(1.1,-.75),(1.5,-.1)]
-for x,y in pts:
-    cyl(.34+random.random()*.08, .1, (x,y,.02), STONE, v=9, rot=(0,0,random.random()))
-
-# pond with stones
-cyl(1.25, .06, (-1.9,-1.4,.01), WATER, v=20, name='pond')
-# koi
-for (x,y,r,c) in [(-2.2,-1.2,.4,SHU),(-1.6,-1.7,2.1,WHITE)]:
-    ico(.12, (x,y,.05), c, scale=(2.2,1,.5)).rotation_euler=(0,0,r)
-
-# ---------- torii ----------
-T = empty('torii', (0,-3.4,0))
-for sx in (-1.15, 1.15):
-    cyl(.16, 3.0, (sx,0,1.5), SHU, v=12, parent=T)
-    cyl(.2, .35, (sx,0,.17), KURO, v=12, parent=T)
-box((2.9,.22,.16), (0,0,2.35), SHU, parent=T)                 # nuki
-box((.22,.18,.5), (0,0,2.62), SHU, parent=T)                  # gakuzuka
-box((3.3,.3,.18), (0,0,2.95), SHU, parent=T)                  # shimaki
-box((3.7,.4,.16), (0,0,3.14), KURO, parent=T)                 # kasagi
-for sx in (-1, 1):
-    box((.5,.4,.16), (sx*2.0,0,3.2), KURO, rot=(0,sx*-.35,0), parent=T)
-
-# ---------- yatai (food stall) ----------
-Y = empty('yatai', (2.0,1.4,0))
-Y.rotation_euler = (0,0,-.35)
-# sign board with 好香
-box((1.7,.1,.7), (0,-.3,3.05), SHU, parent=Y)
-box((1.8,.08,.8), (0,-.26,3.05), KURO, parent=Y)
-box((.08,.08,.5),(-.6,-.2,2.6),KURO,parent=Y); box((.08,.08,.5),(.6,-.2,2.6),KURO,parent=Y)
-try:
-    fnt = bpy.data.fonts.load(OUT+'/serif.otf')
-    bpy.ops.object.text_add(location=(0,-.37,3.05), rotation=(math.pi/2,0,0))
-    t = bpy.context.object; t.data.body='好香'; t.data.font=fnt; t.data.size=.56
-    t.data.align_x='CENTER'; t.data.align_y='CENTER'; t.data.extrude=.02
-    bpy.ops.object.convert(target='MESH'); put(t, WHITE, 'sign_text', Y)
-except Exception as e:
-    print('font failed', e)
-# ---------- stone lanterns (toro) ----------
-def toro(loc, name):
-    o = empty(name, loc)
-    cyl(.32,.15,(0,0,.08), STONE, v=6, parent=o)
-    cyl(.12,.7,(0,0,.5), STONE, v=8, parent=o)
-    cyl(.3,.1,(0,0,.88), STONE, v=6, parent=o)
-    box((.36,.36,.32),(0,0,1.09), STONE, parent=o)
-    box((.24,.38,.18),(0,0,1.1), GLOW, name=name+'_fire', parent=o)
-    cyl(.48,.3,(0,0,1.4), STONE, v=4, r2=.05, rot=(0,0,math.pi/4), parent=o)
-    ico(.08,(0,0,1.6), STONE, parent=o)
-toro((1.9,-2.3,0),'toro_a'); toro((-1.4,-3.6,0),'toro_b')
-
-# ---------- taiko drum and shrubs ----------
-D = empty('taiko', (3.9,-1.7,0))
-for sx in (-.35,.35): box((.08,.08,.9),(sx,0,.45),WOODD,rot=(0,sx*.5,0),parent=D)
-cyl(.42,.55,(0,0,.95),SHU,v=16,rot=(0,math.pi/2,0),r2=None,parent=D)
-for sx in (-.29,.29): cyl(.36,.02,(sx,0,.95),WHITE,v=16,rot=(0,math.pi/2,0),parent=D)
-
 # ---------- models made by people (CC0): Quaternius and Kenney ----------
 import mathutils
 QF='/tmp/dl/godot-quaternius-ultimate-stylized-nature/ultimate-stylized-nature/sources/FBX/'
@@ -170,107 +110,181 @@ def imp(path, loc, height=None, width=None, rz=0.0, colors=None, name=None, pare
                     slot.material = colors[slot.material.name.split('.')[0]]
     return outer
 
+
+# ================= 好香の祭り: a short festival street =================
+# Blender coords: -Y is where the visitor starts, +Y walks toward the shrine.
+random.seed(11)
+STONE2 = mat('stone2','#a79f93'); PATH=mat('path','#c9b99c'); GRASSD=mat('ground','#7fa868')
+PAPER = mat('paper','#fff3dc', emit=0.0, rough=.6)
+NAMEL = mat('lantern_name','#fff1d6', emit=0.5, rough=.5)
+BOARD = mat('board','#7a5233'); GREEN=mat('alien','#8fd46a'); EYE=mat('eye','#1e1916')
 LEAF_P = mat('sakura_leaves','#f3b3c6'); LEAF_P2=mat('sakura_leaves2','#f7cbd7')
-BARK  = mat('bark','#6b4a3a')
-BUSH  = mat('bush','#6f9f57'); FLOW=mat('flowers','#f7d6df'); GRASSQ=mat('grassq','#86b464')
-ROCKQ = mat('rockq','#a49a8e')
+for m in (LEAF_P,LEAF_P2): m.use_backface_culling=False
+BARK  = mat('bark','#6b4a3a'); BUSH=mat('bush','#5f8f4f'); FLOW=mat('flowers','#f7d6df'); ROCKQ=mat('rockq','#a49a8e')
 
-S1=imp(QF+'MapleTree_1.fbx',(-2.9,1.7,0),height=4.6,rz=.4,colors={'MapleTree_Leaves':LEAF_P,'MapleTree_Bark':BARK},name='sakura')
-imp(QF+'MapleTree_2.fbx',(-.6,4.3,0),height=3.6,rz=2.0,colors={'MapleTree_Leaves':LEAF_P2,'MapleTree_Bark':BARK},name='sakura_b')
-for (f,x,y,h,r) in [('Bush_Large_Flowers',4.4,1.2,.9,.3),('Bush_Flowers',-4.5,-.4,.8,1.2),('Bush_Small_Flowers',-3.7,-2.9,.6,2.2),('Bush_Flowers',3.6,3.2,.8,.8),('Bush_Large_Flowers',1.4,4.6,.8,-.4),('Plant_Flowers',-4.2,2.9,.7,0)]:
-    imp(QF+f+'.fbx',(x,y,0),height=h,rz=r,colors={'Bush_Leaves':BUSH,'Flowers':FLOW},name='bush')
-for (f,x,y,h) in [('Rock_1',-3.25,-1.0,.45),('Rock_2',-.75,-2.1,.35),('Rock_3',-2.6,-2.45,.3),('Rock_2',4.9,-1.6,.6),('Rock_1',-1.3,5.2,.5),('Rock_3',2.6,-4.4,.4)]:
-    imp(QF+f+'.fbx',(x,y,0),height=h,rz=x,colors={'Rock':ROCKQ},name='rock')
-for (f,x,y,h) in [('Rock_2',4.6,1.0,1.2),('Rock_1',-4.0,3.4,1.0),('Rock_3',1.0,-5.0,1.1),('Rock_2',-4.6,-2.4,1.0),('Rock_1',3.4,-3.9,.9)]:
-    o=imp(QF+f+'.fbx',(x*1.08,y*1.08,-2.6),height=h,rz=y,colors={'Rock':ROCKQ},name='under_rock')
-random.seed(3)
-for i in range(46):
-    a=random.random()*math.tau; d=1.6+random.random()*4.1; x,y=math.cos(a)*d, math.sin(a)*d
-    if abs(x-.5)<.9 and y<-.2: continue
-    if math.hypot(x+1.9,y+1.4)<1.4: continue
-    imp(QF+('Grass_Small' if i%3 else 'Grass_Large')+'.fbx',(x,y,0),height=.22+random.random()*.12,rz=a,colors={'Grass':GRASSQ},name='grass')
-for (x,y) in [(-1.0,-2.7),(.9,-2.6),(2.9,.1),(-3.4,.4)]:
-    imp(QF+'Flower_3_Clump.fbx',(x,y,0),height=.3,colors={'Bush_Leaves':BUSH,'Flowers':FLOW},name='flowers')
+# ground and street
+cyl(19, .4, (0,0,-.2), GRASSD, v=40, name='ground')
+box((3.4,23,.04),(0,-1,.02),PATH,name='street')
+for y in range(-11,11):
+    for x in (-1.1,0,1.1):
+        if random.random()<.55: box((.9+random.random()*.15,.8,.05),(x+random.uniform(-.08,.08),y+.5,.04),STONE2,rot=(0,0,random.uniform(-.06,.06)))
 
-# the stall: Quaternius market stand, recoloured as a festival yatai
-STAND=imp(QG+'medieval-market-stand.glb',(0,0,0),height=2.4,rz=0,
-    colors={'RoofTiles_Red':SHU,'Beige':WHITE},name='stand',parent=Y)
-bpy.context.view_layer.update()
-mn=Vector((1e9,)*3); mx=Vector((-1e9,)*3)
-for o in STAND.children_recursive:
-    if o.type=='MESH':
-        for c in o.bound_box:
-            w=o.matrix_world@Vector(c); mn=Vector(map(min,mn,w)); mx=Vector(map(max,mx,w))
-zs=[]
-for o in STAND.children_recursive:
-    if o.type=='MESH':
-        for pg in o.data.polygons:
-            n=(o.matrix_world.to_3x3()@pg.normal).normalized(); c=o.matrix_world@pg.center
-            if n.z>.95 and .5<c.z<1.6 and pg.area*o.matrix_world.median_scale**2>.01: zs.append(round(c.z,2))
-from collections import Counter
-print('COUNTER_Z', Counter(zs).most_common(4))
-FOODZ=(Counter(zs).most_common(1)[0][0] if zs else .9)
-print('STAND_BBOX', tuple(round(v,2) for v in mn), tuple(round(v,2) for v in mx))
-for (f,x,y,z,h,r) in [('dango-skewer',-.6,-.35,.0,.18,0),('udon-noodle-bowl',.1,-.35,.0,.2,.5),('onigiri-rice-ball',.6,-.35,.0,.16,0),('onigiri-rice-ball',.75,-.25,.0,.16,.6)]:
-    imp(QG+f+'.glb',(x,y,FOODZ),height=h,rz=r,name='food',parent=Y)
-# shiba sitting by the torii (Quaternius)
-imp(QG+'low-poly-shiba-inu.glb',(1.25,-4.25,0),height=.62,rz=-.9,name='shiba')
+def marker(name, loc, rz=0.0):
+    e=empty(name, loc); e.rotation_euler=(0,0,rz); return e
 
-# ---------- string of paper lanterns: stall roof -> tree ----------
-A = Vector((1.0,1.2,3.0)); B = Vector((-2.4,1.7,3.6))
-N = 6
-for i in range(N+1):
+# ---------- name lanterns: 好 香 on two huge chochin hanging from a wooden frame ----------
+NF = empty('name_frame', (0,-6.2,0))
+for sx in (-2.3,2.3): box((.16,.16,3.6),(sx,0,1.8),WOODD,parent=NF)
+box((5.0,.18,.18),(0,0,3.55),WOODD,parent=NF)
+box((5.4,.3,.12),(0,0,3.7),KURO,parent=NF)
+try: fnt = bpy.data.fonts.load(OUT+'/serif.otf')
+except Exception: fnt=None
+for k,(x,ch) in enumerate(((-1.05,'好'),(1.05,'香'))):
+    L = empty(f'namelan_{k}', (x,0,3.45), parent=NF)
+    cyl(.02,.3,(0,0,-.15),KURO,v=6,parent=L)
+    cyl(.34,.14,(0,0,-.35),KURO,v=16,parent=L)
+    ico(.72,(0,0,-1.25),NAMEL,sub=3,scale=(1,1,1.32),name=f'namelan_{k}_body',parent=L)
+    cyl(.34,.14,(0,0,-2.15),KURO,v=16,parent=L)
+    cyl(.05,.3,(0,0,-2.35),SHU,v=6,parent=L)
+    if fnt:
+        bpy.ops.object.text_add(location=(0,-.69,-1.25), rotation=(math.pi/2,0,0))
+        t=bpy.context.object; t.data.body=ch; t.data.font=fnt; t.data.size=1.15
+        t.data.align_x='CENTER'; t.data.align_y='CENTER'; t.data.extrude=.03
+        bpy.ops.object.convert(target='MESH'); put(t, SHU, f'namelan_{k}_glyph', L)
+
+# ---------- torii ----------
+T = empty('torii', (0,-2.6,0))
+for sx in (-2.0, 2.0):
+    cyl(.2, 3.8, (sx,0,1.9), SHU, v=14, parent=T)
+    cyl(.26, .4, (sx,0,.2), KURO, v=14, parent=T)
+box((4.7,.26,.2), (0,0,2.95), SHU, parent=T)
+box((.26,.2,.55), (0,0,3.3), SHU, parent=T)
+box((5.2,.34,.22), (0,0,3.68), SHU, parent=T)
+box((5.8,.48,.2), (0,0,3.9), KURO, parent=T)
+for sx in (-1,1): box((.6,.48,.2), (sx*3.05,0,3.98), KURO, rot=(0,sx*-.35,0), parent=T)
+
+# ---------- stalls (Quaternius market stand, recoloured) ----------
+def stall(name, x, y, roof, sign_text=None):
+    S = empty(name, (x,y,0)); S.rotation_euler=(0,0, -math.pi/2 if x<0 else math.pi/2)
+    imp(QG+'medieval-market-stand.glb',(0,0,0),height=2.5,rz=0,colors={'RoofTiles_Red':roof,'Beige':WHITE},name=name+'_stand',parent=S)
+    marker('sign_'+name,(x+(.6 if x<0 else -.6),y,3.0), math.pi/2 if x<0 else -math.pi/2)
+    return S
+AIR = mat('ai_roof','#26315f')
+K = stall('kotoba',-4.2,1.0,SHU)
+G = stall('game',-4.2,5.6,AIR)
+# food on the kotoba counter
+for (f,dy,h) in [('dango-skewer',-.5,.2),('udon-noodle-bowl',.05,.22),('onigiri-rice-ball',.55,.16)]:
+    o=imp(QG+f+'.glb',(-3.35,1.0+dy,.62),height=h,rz=1.2,name='food')
+# game booth: the alien from 《裝得很像人類》 as the top prize, plus a little 4th-place trophy
+A = empty('alien', (-3.4,5.6,.62))
+ico(.17,(0,0,.2),GREEN,sub=2,scale=(1,1,1.25),parent=A)
+ico(.13,(0,0,.48),GREEN,sub=2,parent=A)
+for sx in (-.05,.05): ico(.035,(sx-.0,-.11,.5),EYE,sub=1,parent=A)
+cyl(.09,.16,(0,0,.66),SHU,v=10,r2=0,parent=A)            # party hat: it is trying to look human
+for sx in (-.08,.08): cyl(.012,.12,(sx,0,.62),GREEN,v=4,rot=(0,sx*4,0),parent=A)
+TR = empty('trophy', (-3.4,6.2,.62))
+cyl(.09,.04,(0,0,.02),GOLD,v=10,parent=TR); cyl(.025,.12,(0,0,.1),GOLD,v=6,parent=TR); cyl(.1,.14,(0,0,.23),GOLD,v=12,r2=.05,parent=TR)
+
+# ---------- planning board (企劃): notice board with two posters ----------
+PB = empty('plan', (4.0,1.0,0)); PB.rotation_euler=(0,0,-math.pi/2)
+for sx in (-1.0,1.0): box((.12,.12,2.4),(sx,0,1.2),WOODD,parent=PB)
+box((2.3,.1,1.4),(0,0,1.55),BOARD,parent=PB)
+box((2.5,.3,.1),(0,0,2.35),KURO,parent=PB)
+marker('poster_a',(3.94,1.5,1.55),-math.pi/2); marker('poster_b',(3.94,.5,1.55),-math.pi/2)
+marker('sign_plan',(4.0,1.0,2.75),-math.pi/2)
+
+# ---------- ema rack (關於我): wishes on wooden plaques ----------
+ER = empty('ema', (4.0,5.6,0)); ER.rotation_euler=(0,0,-math.pi/2)
+for sx in (-.9,.9): box((.12,.12,1.9),(sx,0,.95),WOODD,parent=ER)
+for z in (1.05,1.55): box((2.0,.06,.06),(0,0,z),WOODD,parent=ER)
+box((2.4,.5,.1),(0,0,1.95),SHU,rot=(0,0,0),parent=ER)
+EMA = mat('ema_wood','#e2c08a')
+for i,(dx,z) in enumerate([(-.6,1.05),(-.15,1.05),(.35,1.05),(.75,1.05),(-.4,1.55),(.1,1.55),(.6,1.55)]):
+    e=box((.3,.03,.22),(dx,-.04,z-.15),EMA,parent=ER); e.rotation_euler=(0,0,0)
+marker('ema_wish_a',(3.93,5.25,1.4),-math.pi/2); marker('ema_wish_b',(3.93,5.95,1.4),-math.pi/2)
+marker('sign_ema',(4.0,5.6,2.4),-math.pi/2)
+
+# ---------- small shrine at the end (聯絡) ----------
+SH = empty('shrine', (0,10.2,0))
+box((4.2,3.2,.5),(0,.4,.25),STONE,parent=SH)
+for sx in (-1.6,1.6):
+    for sy in (-.9,1.6): cyl(.13,2.2,(sx,sy,1.6),SHU,v=10,parent=SH)
+box((3.6,2.8,.14),(0,.35,2.72),SHU,parent=SH)
+for side in (-1,1):
+    box((4.8,2.2,.14),(0,.35+side*.95,3.25),KURO,rot=(side*.55,0,0),parent=SH)
+box((4.9,.2,.2),(0,.35,3.78),KURO,parent=SH)
+box((1.1,.6,.55),(0,-1.05,.78),WOODD,parent=SH)          # offering box
+for i in range(5): box((1.0,.04,.04),(0,-1.36,.6+i*.08),KURO,parent=SH)
+cyl(.03,1.6,(0,-.9,2.0),mat('rope','#e9d7a8'),v=6,parent=SH)    # bell rope
+ico(.16,(0,-.9,2.85),GOLD,sub=2,parent=SH)
+marker('sign_shrine',(0,8.55,3.1),0)
+
+# ---------- stone lanterns lining the street ----------
+def toro(loc, name):
+    o = empty(name, loc)
+    cyl(.32,.15,(0,0,.08), STONE, v=6, parent=o); cyl(.12,.7,(0,0,.5), STONE, v=8, parent=o)
+    cyl(.3,.1,(0,0,.88), STONE, v=6, parent=o); box((.36,.36,.32),(0,0,1.09), STONE, parent=o)
+    box((.24,.38,.18),(0,0,1.1), GLOW, name=name+'_fire', parent=o)
+    cyl(.48,.3,(0,0,1.4), STONE, v=4, r2=.05, rot=(0,0,math.pi/4), parent=o); ico(.08,(0,0,1.6), STONE, parent=o)
+for i,y in enumerate((-9.5,-4.4,3.3,8.0)):
+    for sx in (-2.25,2.25): toro((sx,y,0),f'toro_{i}_{"l" if sx<0 else "r"}')
+
+# ---------- lantern strings across the street ----------
+LN=0
+def string(A,B,n,sag=.45):
+    global LN
+    segs=18
+    for s in range(segs):
+        t0,t1=s/segs,(s+1)/segs
+        p0=A.lerp(B,t0); p0.z-=math.sin(t0*math.pi)*sag; p1=A.lerp(B,t1); p1.z-=math.sin(t1*math.pi)*sag
+        d=p1-p0; bpy.ops.mesh.primitive_cylinder_add(vertices=4,radius=.012,depth=d.length,location=(p0+p1)/2)
+        c=bpy.context.object; c.rotation_mode='QUATERNION'; c.rotation_quaternion=d.to_track_quat('Z','Y'); put(c,KURO)
+    for i in range(n):
+        t=(i+.5)/n; p=A.lerp(B,t); p.z-=math.sin(t*math.pi)*sag
+        L=empty(f'lantern_{LN}',p); LN+=1
+        cyl(.01,.12,(0,0,-.06),KURO,v=4,parent=L); cyl(.1,.05,(0,0,-.14),KURO,v=10,parent=L)
+        ico(.2,(0,0,-.36),LANT if i%2==0 else LANTW,sub=2,scale=(1,1,1.2),name=f'lantern_{LN-1}_body',parent=L)
+        cyl(.1,.05,(0,0,-.6),KURO,v=10,parent=L); cyl(.03,.14,(0,0,-.7),GOLD,v=6,parent=L)
+for (y0,y1) in ((-1.0,2.6),(2.6,-1.0+5.4),(4.2,7.6),(7.6,9.0)):
     pass
-prev=None
-segs=24
-for s in range(segs):
-    t0, t1 = s/segs, (s+1)/segs
-    p0 = A.lerp(B,t0); p0.z -= math.sin(t0*math.pi)*.45
-    p1 = A.lerp(B,t1); p1.z -= math.sin(t1*math.pi)*.45
-    mid=(p0+p1)/2; d=p1-p0
-    bpy.ops.mesh.primitive_cylinder_add(vertices=4, radius=.012, depth=d.length, location=mid)
-    c=bpy.context.object; c.rotation_mode='QUATERNION'; c.rotation_quaternion=d.to_track_quat('Z','Y'); put(c,KURO)
-for i in range(N):
-    t=(i+.5)/N; p=A.lerp(B,t); p.z -= math.sin(t*math.pi)*.45
-    L = empty(f'lantern_{i}', p)
-    cyl(.01,.12,(0,0,-.06), KURO, v=4, parent=L)
-    cyl(.1,.05,(0,0,-.14), KURO, v=10, parent=L)
-    ico(.2,(0,0,-.36), LANT if i%2==0 else LANTW, sub=2, scale=(1,1,1.2), name=f'lantern_{i}_body', parent=L)
-    cyl(.1,.05,(0,0,-.6), KURO, v=10, parent=L)
-    cyl(.03,.14,(0,0,-.7), GOLD, v=6, parent=L)
-# two big lanterns at the stall front
-for k,x in enumerate(()):
-    L = empty(f'lantern_{N+k}', (0,0,0), parent=Y); L.location=(x,-.85,2.55)
-    cyl(.13,.06,(0,0,-.05), KURO, v=12, parent=L)
-    ico(.26,(0,0,-.36), LANT, sub=2, scale=(1,1,1.3), name=f'lantern_{N+k}_body', parent=L)
-    cyl(.13,.06,(0,0,-.68), KURO, v=12, parent=L)
+# poles to hang strings from
+for (x,y) in ((-2.6,-.2),(2.6,-.2),(-2.6,3.4),(2.6,3.4),(-2.6,7.0),(2.6,7.0)):
+    cyl(.07,3.6,(x,y,1.8),WOODD,v=8)
+string(Vector((-2.6,-.2,3.5)),Vector((2.6,3.4,3.5)),6)
+string(Vector((2.6,-.2,3.5)),Vector((-2.6,3.4,3.5)),6)
+string(Vector((-2.6,3.4,3.5)),Vector((2.6,7.0,3.5)),6)
+string(Vector((2.6,3.4,3.5)),Vector((-2.6,7.0,3.5)),6)
+string(Vector((-2.6,7.0,3.5)),Vector((2.6,7.0,3.5)),5,.35)
 
-# ---------- background: Fuji and clouds (separate root so the page can move them) ----------
+# ---------- nature (Quaternius, CC0) ----------
+for (x,y,h,r,m) in [(-7.2,-1.0,4.6,.4,LEAF_P),(7.4,-2.2,4.3,2.0,LEAF_P2),(-7.6,6.4,4.8,1.1,LEAF_P2),(7.6,7.2,4.6,2.6,LEAF_P),
+                    (-3.6,13.4,4.2,.2,LEAF_P),(4.2,13.6,4.4,2.2,LEAF_P2),(-8.8,-8.6,4.0,1.6,LEAF_P),(8.6,-8.0,4.2,.8,LEAF_P2),(-11,2.5,4.6,0,LEAF_P),(11,3.5,4.4,1,LEAF_P2)]:
+    imp(QF+random.choice(['MapleTree_1','MapleTree_2','MapleTree_3'])+'.fbx',(x,y,0),height=h,rz=r,colors={'MapleTree_Leaves':m,'MapleTree_Bark':BARK},name='tree')
+for (x,y) in [(-5.6,-4.2),(5.6,-4.6),(-6.2,3.4),(6.2,3.6),(-5.8,9.0),(5.8,9.6),(-2.6,-11),(2.8,-11.2),(-9.5,-3),(9.4,-1),(-10,8),(10,9.5)]:
+    imp(QF+random.choice(['Bush_Flowers','Bush_Large_Flowers','Bush_Small_Flowers','Plant_Flowers'])+'.fbx',(x,y,0),height=.7+random.random()*.3,rz=x,colors={'Bush_Leaves':BUSH,'Flowers':FLOW},name='bush')
+for (x,y,h) in [(-6.4,-6.5,.5),(6.8,-5.2,.45),(-6.8,.9,.35),(6.6,5.0,.4),(-2.9,11.8,.5),(8.9,-4,.7),(-9.2,5,.6)]:
+    imp(QF+random.choice(['Rock_1','Rock_2','Rock_3'])+'.fbx',(x,y,0),height=h,rz=y,colors={'Rock':ROCKQ},name='rock')
+
+# shiba (Quaternius); the page moves it
+imp(QG+'low-poly-shiba-inu.glb',(0,-9.0,0),height=.62,rz=0,name='shiba')
+
+# ---------- Fuji far behind the shrine ----------
 BG = empty('backdrop', (0,0,0))
-cyl(30,16,(10,70,-4), FUJI, v=12, r2=2.6, parent=BG)
-cyl(10.6,5.2,(10,70,1.55), SNOW, v=12, r2=2.55, parent=BG)
-for (x,y,z,s) in [(-16,18,4,1.6),(15,20,3,1.6),(-24,30,7,2.0),(22,34,8,2.2)]:
+cyl(38,24,(0,170,10),FUJI,v=14,r2=3,parent=BG)
+cyl(15.2,8,(0,170,18.05),SNOW,v=14,r2=3.05,parent=BG)
+for (x,y,z,s) in [(-40,120,30,5),(35,130,26,6),(-10,140,38,4)]:
     C = empty('cloud', (x,y,z), parent=BG)
-    for j in range(4):
-        ico(s*(.7+random.random()*.5),(j*s*.9-1.3*s, random.random()*.4, random.random()*.3), CLOUD, sub=1, scale=(1,.8,.6), parent=C)
+    for j in range(4): ico(s*(.7+random.random()*.5),(j*s*.9-1.3*s, random.random()*.4, random.random()*.3), CLOUD, sub=1, scale=(1,.8,.5), parent=C)
 
-# ---------- export ----------
 bpy.ops.export_scene.gltf(filepath=OUT+'/festival.glb', export_format='GLB', export_apply=True, export_yup=True)
 print('exported')
 
-# ---------- quick Cycles still for the poster / no-WebGL fallback ----------
 if '--render' in sys.argv:
     cam = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', cam); S.collection.objects.link(co)
-    co.location=(9,-15,7.5); S.camera=co; cam.lens=40
-    tgt = empty('tgt',(0,0,1.2)); c = co.constraints.new('TRACK_TO'); c.target=tgt
-    sun = bpy.data.lights.new('sun','SUN'); sun.energy=3.2; sun.angle=.2
+    co.location=(0,-19,9); S.camera=co; cam.lens=26
+    tgt = empty('tgt',(0,2,0)); c = co.constraints.new('TRACK_TO'); c.target=tgt
+    sun = bpy.data.lights.new('sun','SUN'); sun.energy=3.0
     so = bpy.data.objects.new('sun', sun); so.rotation_euler=(math.radians(50),0,math.radians(35)); S.collection.objects.link(so)
-    w = bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True
-    w.node_tree.nodes['Background'].inputs[0].default_value=(.62,.78,.88,1); w.node_tree.nodes['Background'].inputs[1].default_value=1.0
-    S.render.engine='CYCLES'; S.cycles.samples=48; S.cycles.device='CPU'
-    try: S.cycles.use_denoising=True
-    except: pass
-    S.render.resolution_x=1600; S.render.resolution_y=1000
-    S.view_settings.view_transform='Standard'
-    S.render.filepath=OUT+'/still.png'; bpy.ops.render.render(write_still=True)
-    print('rendered')
+    w = bpy.data.worlds.new('w'); S.world=w
+    S.render.engine='CYCLES'; S.cycles.samples=16; S.render.resolution_x=1200; S.render.resolution_y=750
+    S.view_settings.view_transform='Standard'; S.render.filepath=OUT+'/v3.png'; bpy.ops.render.render(write_still=True); print('rendered')
