@@ -396,6 +396,8 @@ loader.load('festival.glb', async gltf=>{
   root.getObjectByName('backdrop')?.traverse(o=>{ if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.material.fog=false;o.material.needsUpdate=true;bgMats.push(o.material);} });
   root.getObjectByName('ground')&&(root.getObjectByName('ground').castShadow=false);
   shiba=hot.shiba;
+  if(shiba){ shiba.traverse(m=>{ if(m.isMesh){ m.material=m.material.clone(); m.material.emissive=m.material.color.clone(); m.material.emissiveMap=m.material.map||null; m.material.emissiveIntensity=0; shibaMats.push(m.material);} });
+    shibaLight=new THREE.PointLight(0xffe2b8,0,4.5,1.6); shibaLight.position.set(0,1.6,.9); shiba.add(shibaLight); }
   // the torii and the name-lantern frame fade when they stand between the camera and the shiba
   [['torii',2.6],['name_frame',6.2]].forEach(([n,z])=>{ const o=root.getObjectByName(n); if(!o) return; const mats=[];
     o.traverse(m=>{ if(m.isMesh){ m.material=m.material.clone(); m.material.transparent=true; mats.push(m.material);} }); fades.push({z,mats,v:1}); });
@@ -411,11 +413,14 @@ loader.load('festival.glb', async gltf=>{
   });
   lamps.forEach(t=>{ t.traverse(m=>{ if(m.isMesh&&m.material.name==='glow'){ m.material=m.material.clone(); m.material.emissiveIntensity=0; t.userData.mat=m.material; } });
     const s=glowSprite(1.6); s.position.set(0,1.1,0); t.add(s); t.userData.glow=s; t.getWorldPosition(t.userData.wp=new THREE.Vector3()); });
+  // lanterns and stone lamps fade when they hang between the camera and the shiba
+  [...lanterns.filter(L=>!L.big).map(L=>L.o), ...lamps].forEach(o=>{ const mats=[]; o.traverse(m=>{ if(m.isMesh){ if(!/lantern|glow/.test(m.material.name)) m.material=m.material.clone(); m.material.transparent=true; mats.push(m.material);} });
+    o.userData.occ={mats,v:1}; occ.push(o); });
   addSigns(root);
   addGrass(); addPetals(); addRings();
   start0();
 }, e=>{ if(e.total) load.textContent='祭典準備中… '+Math.round(e.loaded/e.total*100)+'%'; }, ()=>{ load.textContent=''; });
-const pts=[], bgMats=[], fades=[];
+const pts=[], bgMats=[], fades=[], occ=[], shibaMats=[]; let shibaLight=null;
 
 /* ---------- crisp signs drawn on canvas ---------- */
 function textPlane(lines,w,h,opt={}){
@@ -484,11 +489,11 @@ function stepPetals(dt){ if(!petals) return;
 
 /* ---------- stops ---------- */
 const STOPS=[
-  {id:'kotoba',at:[-2.2,-1.0],k:'ことば祭り',t:'單字攤：kotoba-matsuri',p:'我自己做的日文單字遊戲，可以註冊帳號、存檔、記錄遊玩結果。這裡有簡化版，現在就能玩。',
+  {id:'kotoba',at:[-1.7,-1.0],k:'ことば祭り',t:'單字攤：kotoba-matsuri',p:'我自己做的日文單字遊戲，可以註冊帳號、存檔、記錄遊玩結果。這裡有簡化版，現在就能玩。',
     acts:[['玩單字遊戲',()=>openOver('quizOver'),1],['看作品介紹','#work']]},
-  {id:'plan',at:[2.4,-1.0],k:'企劃看板',t:'把一群人聚在一起',p:'應日系系學會副會長。辦過三天的全系聖誕節活動（2025.12）和文化祭（2026.05），從企劃書到聯絡老師都自己來。',acts:[['看經歷','#experience',1]]},
-  {id:'game',at:[-2.2,-5.6],k:'遊戲攤位',t:'頭獎：一隻假裝是人類的外星人',p:'我們做的遊戲《裝得很像人類》在 Honest AI Jam 拿到 74 件作品中第 4 名，「主題」項第 1。',acts:[['看成就','#awards',1]]},
-  {id:'ema',at:[2.4,-5.6],k:'繪馬',t:'我的願望',p:'高科大應用日語系三年級，JLPT N4。願望寫在繪馬上：考過 N2，到日本工作。',acts:[['看關於我','#about',1]]},
+  {id:'plan',at:[1.9,-1.0],k:'企劃看板',t:'把一群人聚在一起',p:'應日系系學會副會長。辦過三天的全系聖誕節活動（2025.12）和文化祭（2026.05），從企劃書到聯絡老師都自己來。',acts:[['看經歷','#experience',1]]},
+  {id:'game',at:[-1.7,-5.6],k:'遊戲攤位',t:'頭獎：一隻假裝是人類的外星人',p:'我們做的遊戲《裝得很像人類》在 Honest AI Jam 拿到 74 件作品中第 4 名，「主題」項第 1。',acts:[['看成就','#awards',1]]},
+  {id:'ema',at:[1.9,-5.6],k:'繪馬',t:'我的願望',p:'高科大應用日語系三年級，JLPT N4。願望寫在繪馬上：考過 N2，到日本工作。',acts:[['看關於我','#about',1]]},
   {id:'shrine',at:[0,-8.3],k:'好香神社',t:'投一封信給我',p:'想找我合作、實習，或聊日本和遊戲，都歡迎寫信：sean950419@gmail.com',acts:[['複製信箱',b=>copyMail(b),1],['看聯絡方式','#contact']],copy:true}
 ];
 const rings=[];
@@ -540,7 +545,9 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{ keys[e.key.toLowerCase()]=false; });
 const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(), ground=new THREE.Plane(new THREE.Vector3(0,1,0),0), hitP=new THREE.Vector3();
-canvas.addEventListener('pointerdown',e=>{ canvas.setPointerCapture(e.pointerId); joy={x:e.clientX,y:e.clientY,dx:0,dy:0,t:performance.now(),id:e.pointerId}; });
+const hideHint=()=>$('hint').classList.add('gone');
+addEventListener('keydown',e=>{ if(/^(arrow|[wasd]$)/i.test(e.key)) hideHint(); });
+canvas.addEventListener('pointerdown',e=>{ hideHint(); canvas.setPointerCapture(e.pointerId); joy={x:e.clientX,y:e.clientY,dx:0,dy:0,t:performance.now(),id:e.pointerId}; });
 canvas.addEventListener('pointermove',e=>{
   if(joy && e.pointerId===joy.id){ joy.dx=e.clientX-joy.x; joy.dy=e.clientY-joy.y; if(Math.hypot(joy.dx,joy.dy)>14) goTo=null; }
   else if(!touch){ pickAt(e.clientX,e.clientY,false); }
@@ -578,13 +585,13 @@ function stepShiba(dt){
     shiba.rotation.set(0,yaw+FACE,Math.sin(walkT)*.06*Math.min(1,sp/2));
     if(hop>0) hop=Math.max(0,hop-dt*2.2);
   }
-  if(moved>.6) $('hint').classList.add('gone');
+  if(moved>.4 || Math.hypot(pos.x,pos.z-9)>.8) $('hint').classList.add('gone');
   // nearest stop
   let best=null, bd=1e9; STOPS.forEach(s=>{ const d=Math.hypot(pos.x-s.at[0],pos.z-s.at[1]); if(d<bd){bd=d;best=s;} });
-  const near = bd<1.9 ? best : null;
-  if(near!==dismissed) { if(dismissed && near!==dismissed) dismissed=null; showCard(near); }
-  else if(!near) dismissed=null;
+  const near = bd<1.3 ? best : null;
+  if(!(near && near===dismissed)) { if(near!==dismissed) dismissed=null; showCard(near); }
   if(near && near!==lastNear) hop=1;
+  if(near && Math.hypot(vel.x,vel.z)<.2){ const fx=Math.sign(near.at[0]); const want=Math.atan2(fx, fx?0:-1); let d=want-yaw; d=Math.atan2(Math.sin(d),Math.cos(d)); yaw+=d*Math.min(1,dt*5); if(shiba) shiba.rotation.y=yaw+FACE; }
   lastNear=near;
 }
 let lastNear=null;
@@ -595,7 +602,7 @@ const camPos=new THREE.Vector3(), look=new THREE.Vector3(); let narrow=false;
 let OFF=new THREE.Vector3(0,6.2,8.6), LOOK=new THREE.Vector3(0,.8,-3);
 function resize(){
   const w=hero.clientWidth,h=hero.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h;
-  narrow=w/h<.8; if(narrow){ camera.fov=52; OFF.set(0,9.2,11); LOOK.set(0,.6,-2.6); } else { camera.fov=42; OFF.set(0,7.6,9.6); LOOK.set(0,.8,-3.2); }
+  narrow=w/h<.8; if(narrow){ camera.fov=52; OFF.set(0,8.0,9.6); LOOK.set(0,.7,-2.6); } else { camera.fov=42; OFF.set(0,6.4,8.2); LOOK.set(0,.9,-3.0); }
   camera.updateProjectionMatrix();
 }
 addEventListener('resize',resize);
@@ -615,8 +622,9 @@ function start0(){
 function lightUp(t){
   const k=(t-t0)/1000, night=mode==='night';
   lanterns.forEach(L=>{ const target=(reduce||k>L.at)?1:0; L.lit+= (target-L.lit)*.12;
-    const fv=L.big&&fades[1]?fades[1].v:1; const e=(night?(L.big?2.2:2.6):.5)*L.lit*fv; L.mats&&L.mats.forEach(m=>{ m.emissiveIntensity=e; if(L.big){ m.transparent=true; m.opacity=fv; m.depthWrite=fv>.9; } }); L.glow.material.opacity=(night?.9:.25)*L.lit*fv; });
-  lamps.forEach(tl=>{ const on=(reduce||k>tl.userData.at)?1:0; const m=tl.userData.mat; if(m) m.emissiveIntensity+=((night?4:1)*on-m.emissiveIntensity)*.12; tl.userData.glow.material.opacity+=((night?.8:.2)*on-tl.userData.glow.material.opacity)*.12; });
+    const fv=L.big?(fades[1]?fades[1].v:1):(L.o.userData.occ?L.o.userData.occ.v:1); const e=(night?(L.big?2.2:2.6):.5)*L.lit*fv; L.mats&&L.mats.forEach(m=>{ m.emissiveIntensity=e; if(L.big){ m.transparent=true; m.opacity=fv; m.depthWrite=fv>.9; } }); L.glow.material.opacity=(night?.9:.25)*L.lit*fv; });
+  lamps.forEach(tl=>{ const on=(reduce||k>tl.userData.at)?1:0; const m=tl.userData.mat; if(m) m.emissiveIntensity+=((night?4:1)*on-m.emissiveIntensity)*.12; tl.userData.glow.material.opacity+=((night?.8:.2)*on*(tl.userData.occ?tl.userData.occ.v:1)-tl.userData.glow.material.opacity)*.12; });
+  shibaMats.forEach(m=>m.emissiveIntensity+=((night?.3:0)-m.emissiveIntensity)*.1); if(shibaLight) shibaLight.intensity+=((night&&k>.8?3:0)-shibaLight.intensity)*.08;
   pts.forEach((p,i)=>{ const on=(reduce||k>(i===0?.6:1.4+i*.15))?1:0; p.intensity+=((night?p.userData.max:0)*on-p.intensity)*.08; });
   rings.forEach((r,i)=>{ r.material.opacity=(k>2.2?1:0)*(.45+.25*Math.sin(t/400+i)); });
 }
@@ -633,7 +641,16 @@ function frame(t){
   camera.position.copy(camPos); camera.lookAt(look);
   moon.position.set(pos.x+10,22,pos.z+8); moon.target.position.set(pos.x,0,pos.z-3);
   lightUp(t);
-  fades.forEach(f=>{ const want=(pos.z<f.z+.3 && pos.z>f.z-5.5)?.22:1; f.v+=(want-f.v)*Math.min(1,dt*6); f.mats.forEach(m=>{ m.opacity=f.v; m.depthWrite=f.v>.9; }); });
+  fades.forEach(f=>{ const want=(pos.z<f.z+.3 && camPos.z>f.z-.5)?.08:1; f.v+=(want-f.v)*Math.min(1,dt*6); f.mats.forEach(m=>{ m.opacity=f.v; m.depthWrite=f.v>.9; m.visible=f.v>.1; }); });
+  { const sv=new THREE.Vector3(pos.x,.4,pos.z), sd=camera.position.distanceTo(sv); sv.project(camera); const ta=new THREE.Vector3(), tb=new THREE.Vector3();
+    occ.forEach(o=>{ const u=o.userData, c=u.occ; if(!u.wp) u.wp=o.getWorldPosition(new THREE.Vector3());
+      // the object as a vertical segment on screen: stone lamp 0..1.7 m, hanging lantern 0.75 m below its hook
+      ta.copy(u.wp); tb.copy(u.wp); if(u.mat) tb.y+=1.7; else ta.y-=.75;
+      const d=camera.position.distanceTo(ta.clone().lerp(tb,.5)); ta.project(camera); tb.project(camera);
+      const ax=ta.x*camera.aspect, bx=tb.x*camera.aspect, px=sv.x*camera.aspect, dx=bx-ax, dy=tb.y-ta.y;
+      const q=Math.max(0,Math.min(1,((px-ax)*dx+(sv.y-ta.y)*dy)/(dx*dx+dy*dy||1)));
+      const hit=d<sd-.4 && Math.hypot(px-(ax+dx*q), sv.y-(ta.y+dy*q))<.24;
+      c.v+=((hit?.15:1)-c.v)*Math.min(1,dt*8); c.mats.forEach(m=>{ m.opacity=c.v; m.depthWrite=c.v>.9; }); }); }
   if(current) $('hint').classList.add('gone');
   lanterns.forEach(L=>{ const br=reduce?0:Math.sin(t/900+L.ph)*.03; L.va+=(-16*(L.a-br)-2*L.va)*dt; L.a+=L.va*dt; L.vb+=(-16*L.b-2*L.vb)*dt; L.b+=L.vb*dt; L.o.rotation.z=L.a*(L.big?.25:.5); L.o.rotation.x=L.b*(L.big?.25:.5);
     if(!L.big && Math.hypot(pos.x-L.wp.x,pos.z-L.wp.z)<.9 && Math.hypot(vel.x,vel.z)>1) L.va+=vel.x*dt*.6; });
@@ -643,7 +660,7 @@ function frame(t){
   renderer.render(scene,camera);
   if(heroVisible) requestAnimationFrame(frame); else running=false;
 }
-window.__fest={pos,keys,get current(){return current},STOPS}; // for testing
+window.__fest={pos,keys,occ,get current(){return current},STOPS}; // for testing
 }
 </script>
 </body>

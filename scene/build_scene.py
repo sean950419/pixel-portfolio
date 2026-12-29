@@ -167,7 +167,7 @@ for sx in (-1,1): box((.6,.48,.2), (sx*3.05,0,3.98), KURO, rot=(0,sx*-.35,0), pa
 def stall(name, x, y, roof, sign_text=None):
     S = empty(name, (x,y,0)); S.rotation_euler=(0,0, -math.pi/2 if x<0 else math.pi/2)
     imp(QG+'medieval-market-stand.glb',(0,0,0),height=2.5,rz=0,colors={'RoofTiles_Red':roof,'Beige':WHITE},name=name+'_stand',parent=S)
-    marker('sign_'+name,(x+(.6 if x<0 else -.6),y,3.0), math.pi/2 if x<0 else -math.pi/2)
+    marker('sign_'+name,(x+(.6 if x<0 else -.6),y-.5,3.0), .45 if x<0 else -.45)
     return S
 AIR = mat('ai_roof','#26315f')
 K = stall('kotoba',-4.2,1.0,SHU)
@@ -191,7 +191,7 @@ for sx in (-1.0,1.0): box((.12,.12,2.4),(sx,0,1.2),WOODD,parent=PB)
 box((2.3,.1,1.4),(0,0,1.55),BOARD,parent=PB)
 box((2.5,.3,.1),(0,0,2.35),KURO,parent=PB)
 marker('poster_a',(3.94,1.5,1.55),-math.pi/2); marker('poster_b',(3.94,.5,1.55),-math.pi/2)
-marker('sign_plan',(4.0,1.0,2.75),-math.pi/2)
+marker('sign_plan',(4.0,1.0,2.75),-.5)
 
 # ---------- ema rack (關於我): wishes on wooden plaques ----------
 ER = empty('ema', (4.0,5.6,0)); ER.rotation_euler=(0,0,-math.pi/2)
@@ -202,7 +202,7 @@ EMA = mat('ema_wood','#e2c08a')
 for i,(dx,z) in enumerate([(-.6,1.05),(-.15,1.05),(.35,1.05),(.75,1.05),(-.4,1.55),(.1,1.55),(.6,1.55)]):
     e=box((.3,.03,.22),(dx,-.04,z-.15),EMA,parent=ER); e.rotation_euler=(0,0,0)
 marker('ema_wish_a',(3.93,5.25,1.4),-math.pi/2); marker('ema_wish_b',(3.93,5.95,1.4),-math.pi/2)
-marker('sign_ema',(4.0,5.6,2.4),-math.pi/2)
+marker('sign_ema',(4.0,5.6,2.4),-.5)
 
 # ---------- small shrine at the end (聯絡) ----------
 SH = empty('shrine', (0,10.2,0))
@@ -257,16 +257,19 @@ string(Vector((2.6,3.4,3.5)),Vector((-2.6,7.0,3.5)),6)
 string(Vector((-2.6,7.0,3.5)),Vector((2.6,7.0,3.5)),5,.35)
 
 # ---------- nature (Quaternius, CC0) ----------
-for (x,y,h,r,m) in [(-7.2,-1.0,4.6,.4,LEAF_P),(7.4,-2.2,4.3,2.0,LEAF_P2),(-7.6,6.4,4.8,1.1,LEAF_P2),(7.6,7.2,4.6,2.6,LEAF_P),
-                    (-3.6,13.4,4.2,.2,LEAF_P),(4.2,13.6,4.4,2.2,LEAF_P2),(-8.8,-8.6,4.0,1.6,LEAF_P),(8.6,-8.0,4.2,.8,LEAF_P2),(-11,2.5,4.6,0,LEAF_P),(11,3.5,4.4,1,LEAF_P2)]:
-    imp(QF+random.choice(['MapleTree_1','MapleTree_2','MapleTree_3'])+'.fbx',(x,y,0),height=h,rz=r,colors={'MapleTree_Leaves':m,'MapleTree_Bark':BARK},name='tree')
+TREES=[('low-poly-autumn-forest-tree',('leafsFall',),('woodBirch','_defaultMat')),('low-poly-autumn-oak-tree',('leafsFall',),('woodBirch',))]
+for i,(x,y,h,r,m) in enumerate([(-8.4,-1.4,3.9,.4,LEAF_P),(8.6,-2.4,3.6,2.0,LEAF_P2),(-8.2,6.4,4.2,1.1,LEAF_P2),(8.2,7.2,4.0,2.6,LEAF_P),
+                    (-3.8,13.6,3.8,.2,LEAF_P),(4.4,13.8,4.0,2.2,LEAF_P2),(-10.5,-9.0,3.4,1.6,LEAF_P),(10.2,-8.6,3.5,.8,LEAF_P2),(-11.5,2.5,4.2,0,LEAF_P),(11.5,3.5,4.0,1,LEAF_P2),(-6.4,11.2,3.4,.7,LEAF_P2),(6.8,10.8,3.3,1.9,LEAF_P)]):
+    f,lv,bk=TREES[0 if i%3 else 1]
+    cmap={k:m for k in lv}; cmap.update({k:BARK for k in bk})
+    imp(QG+f+'.glb',(x,y,0),height=h,rz=r,colors=cmap,name='tree')
 for (x,y) in [(-5.6,-4.2),(5.6,-4.6),(-6.2,3.4),(6.2,3.6),(-5.8,9.0),(5.8,9.6),(-2.6,-11),(2.8,-11.2),(-9.5,-3),(9.4,-1),(-10,8),(10,9.5)]:
     imp(QF+random.choice(['Bush_Flowers','Bush_Large_Flowers','Bush_Small_Flowers','Plant_Flowers'])+'.fbx',(x,y,0),height=.7+random.random()*.3,rz=x,colors={'Bush_Leaves':BUSH,'Flowers':FLOW},name='bush')
 for (x,y,h) in [(-6.4,-6.5,.5),(6.8,-5.2,.45),(-6.8,.9,.35),(6.6,5.0,.4),(-2.9,11.8,.5),(8.9,-4,.7),(-9.2,5,.6)]:
     imp(QF+random.choice(['Rock_1','Rock_2','Rock_3'])+'.fbx',(x,y,0),height=h,rz=y,colors={'Rock':ROCKQ},name='rock')
 
 # shiba (Quaternius); the page moves it
-imp(QG+'low-poly-shiba-inu.glb',(0,-9.0,0),height=.62,rz=0,name='shiba')
+imp(QG+'low-poly-shiba-inu.glb',(0,-9.0,0),height=.82,rz=0,name='shiba')
 
 # ---------- Fuji far behind the shrine ----------
 BG = empty('backdrop', (0,0,0))
