@@ -70,3 +70,9 @@ if 'jur' in sys.argv:
     rng=np.random.default_rng(3); grain=nd.gaussian_filter(rng.normal(size=(H,W)),(1.2,5)); grain=1+grain/grain.std()*.018
     I=np.array([26,22,40.]); out=I+(col-I)*ink[...,None]; out*=grain[...,None]
     save(Image.fromarray(np.clip(out,0,255).astype('uint8')),'jurassic',2400,80)
+if 'fern' in sys.argv:
+    c=crop(rot('dino/c_0218.webp'),(.70,.545,.918,.80)); L=np.asarray(c.convert('L'),float); L=L/np.quantile(L,.95); h,w=L.shape
+    ink=np.clip((.86-nd.gaussian_filter(L,1.2))/.2,0,1); fill=nd.gaussian_filter(nd.grey_closing(ink,size=(17,17)),2)
+    x=np.linspace(-1,1,w)[None];y=np.linspace(0,1,h)[:,None]; wob=nd.gaussian_filter(np.random.default_rng(2).normal(size=(h,w)),22); wob/=wob.std()
+    top=.20+.42*np.abs(x)**2.2+.05*wob; m=np.clip((y-top)/.10,0,1)*np.clip((1-np.abs(x)-.02+.03*wob)/.12,0,1)*np.clip((1-y)/.22,0,1)
+    a=np.clip(fill*1.15,0,1)*m; im=duo(c,(38,30,38),(206,168,104)).convert('RGBA'); im.putalpha(Image.fromarray((a*255).astype('uint8'))); save(im,'fern',900,86)
