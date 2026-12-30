@@ -14,8 +14,8 @@ def add(kind,p,w,press,dry,ink=1,n=None):
     p=np.asarray(p,float);ln=np.hypot(np.diff(p[:,0])*R,np.diff(p[:,1])).sum();n=n or int(np.clip(ln/.022,5,48))
     q=simp(p*[R,1],n)/[R,1];out.append([kind,round(w,4),press,dry,ink,[round(float(v),4) for v in q.ravel()]]);return ln
 P=np.c_[xs/W,ys/H];pk=int(np.argmin(ys))
-add(0,P[:pk+4][::-1] if 0 else P[:pk+4],.0125,[1.25,.85,.55],[-.25,.52])
-add(0,P[pk+2:],.0135,[.8,1.2,.7],[-.1,.75])
+add(0,P[:pk+9][::-1],.0125,[.75,1.1,1.0],[-.2,.50])
+add(0,P[pk-2:],.0135,[.8,1.2,.7],[-.1,.75])
 def chains(T,maxd,axis_len):
     """link edge pixels from one column to the next"""
     live=[];done=[]
