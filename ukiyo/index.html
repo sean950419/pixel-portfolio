@@ -107,6 +107,11 @@ footer{position:relative;background:var(--paper);padding:44px clamp(20px,6vw,96p
 @media(max-height:540px) and (min-width:761px){.em{top:104px}.em .in{padding:12px 18px}.kt{top:104px;width:min(600px,72vw)!important}.kite{aspect-ratio:.86}.kite p{display:none}.kt li:nth-child(2){margin-top:20px!important}.kt>h2{display:none}.bk .pg{min-height:0;padding:14px 20px}.bk #qo{grid-template-columns:1fr 1fr}.bk #qw{font-size:36px}.p{bottom:calc(var(--b) + 10px)}.p .pp{max-height:calc(100svh - 170px)}.ws li{padding-top:18px;padding-bottom:18px}}
 .nogl #stage{overflow:visible}.nogl .em,.nogl .bk,.nogl .ws,.nogl .kt,.nogl .lt{width:auto!important;margin-left:0;top:0!important}.nogl .em{max-width:980px!important}.nogl .em .in{width:auto;flex:1}.nogl .kt{max-width:800px!important}.nogl .bk{grid-template-columns:1fr;max-width:420px!important}.nogl .bk .two,.nogl .lt button,.nogl #fast{display:none}.nogl .bk .pg{min-height:0;box-shadow:none}.nogl .kt li::after{height:20px}
 .calm .p,.calm .p *{transition-duration:.01s!important;transition-delay:0s!important}
+#less{display:none;position:absolute;z-index:4;right:clamp(12px,3vw,40px);bottom:calc(var(--b) + 18px + env(safe-area-inset-bottom));background:none;border:0;padding:12px 8px;min-height:44px;font:400 17px/1.2 var(--br);color:#4a3f45;cursor:pointer}.asks.lock:not(.go) #less{display:block}
+/* big screens get bigger furniture: the text must hold its own against the prints */
+@media(min-width:1150px) and (min-height:720px){.p,nav,#name,#slip{zoom:1.12}.em{zoom:1}}
+@media(min-width:1500px) and (min-height:840px){.p,nav,#name,#slip{zoom:1.32}.em{zoom:1.2}}
+@media(min-width:2200px) and (min-height:1200px){.p,nav,#name,#slip{zoom:1.75}.em{zoom:1.7}}
 /* a tap that lands while the pictures are still loading */
 #drop{position:fixed;z-index:10;width:26px;height:24px;margin:-12px 0 0 -13px;border-radius:52% 48% 55% 45%;background:#221a24;filter:url(#rough);animation:wet 1.1s ease-in-out infinite alternate;pointer-events:none}@keyframes wet{to{transform:scale(1.7,1.55)}}
 </style></head><body>
@@ -116,6 +121,7 @@ footer{position:relative;background:var(--paper);padding:44px clamp(20px,6vw,96p
 <nav aria-label="主選單"><a class="v" style="--i:0" href="#" data-go="" data-k="" aria-label="好香"><span>好</span><span>香</span></a><a class="v" style="--i:1" href="#about" data-go="about" data-k="about" aria-label="關於我"><span>關</span><span>於</span><span>我</span></a><a class="v" style="--i:2" href="#experience" data-go="experience" data-k="experience" aria-label="經歷"><span>經</span><span>歷</span></a><a class="v" style="--i:3" href="#work" data-go="work" data-k="work work2" aria-label="作品"><span>作</span><span>品</span></a><a class="v" style="--i:4" href="#awards" data-go="awards" data-k="awards" aria-label="成就"><span>成</span><span>就</span></a><a class="v" style="--i:5" href="#contact" data-go="contact" data-k="contact" aria-label="聯絡"><span>聯</span><span>絡</span></a></nav>
 <div id="name" class="sc navy"><svg viewBox="0 0 110 28" aria-hidden="true"><path d="M0 28L55 1L110 28"/></svg><i class="r"></i><div class="mt"><div class="pp"><div class="sd" aria-label="念應用日語，辦活動，也做遊戲"><div class="v"><span>辦</span><span>活</span><span>動</span><span>　</span><span>做</span><span>遊</span><span>戲</span></div><div class="seal v"><span>好</span><span>香</span></div></div><h1 class="v"><b aria-label="好香"><span>好</span><span>香</span></b></h1></div></div><i class="r b"></i></div>
 <div id="slip" aria-hidden="true"><div id="cap" class="v"></div><div id="yr" class="v"></div></div>
+<button id="less" type="button">少一點動態</button>
 <button id="full" type="button">播放完整動畫</button>
 <p id="fast">再點一下可以畫快一點</p>
 <p id="hint">往下滑</p>
@@ -148,8 +154,8 @@ footer{position:relative;background:var(--paper);padding:44px clamp(20px,6vw,96p
 (()=>{
 const root=document.documentElement,$=i=>document.getElementById(i),cv=$('c'),gl=cv.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance'});
 if(!gl){document.body.classList.add('nogl');root.classList.remove('lock');root.classList.add('open');$('load').remove();document.querySelectorAll('.p').forEach(e=>e.classList.add('on'));return}
-/* calm: the system asks for less motion. The tapped opening still draws itself, without the animals and the swaying; a button brings everything back */
-let kept=null;try{kept=localStorage.getItem('motion')}catch(e){}let reduce=matchMedia('(prefers-reduced-motion: reduce)').matches&&kept!=='full';root.classList.toggle('calm',reduce);
+/* the opening only plays after a tap, so everybody gets the full piece. Where the system asks for less motion, the blank sheet also offers a calmer version, and the choice is kept */
+let kept=null;try{kept=localStorage.getItem('motion')}catch(e){}let reduce=kept==='calm';const asks=matchMedia('(prefers-reduced-motion: reduce)').matches;root.classList.toggle('calm',reduce);root.classList.toggle('asks',asks);
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t,PI=Math.PI,sin=Math.sin,cos=Math.cos;
 /* scenes: pan = [x0,y0,x1,y1] in 0..1 of the free overflow, y 0 = bottom; pp = the same on phones; w = kind of motion inside the print; x = how this print arrives: 1 the great wave rises over the old print, 2 falling rain washes it in, 3 spreading ink, 4 the old print breaks into flying papers, 5 bands of mist; c/cp = place and height of the scene's animal on desktop and phone */
 const S=[
@@ -209,8 +215,10 @@ void main(){vec2 q=u.xy+s*u.zw,S=q*vec2(1.65,1.1);float g=n(S*vec2(260.,34.))*.5
  float D=I*(1.+.25*wet)*(1.-.96*fin)*(1.-.66*m.g)*(1.-.5*smoothstep(${INK.toFixed(1)},${DRAW.toFixed(1)},pr));o*=exp(-D*vec3(2.35,2.55,2.15));
  float d=length((q-ck)*vec2(1.5,1.)),r=.0052*smoothstep(0.,.14,pr)*(.8+.4*n(s*60.));o=mix(o,ink,smoothstep(r+.001,r-.002,d)*(1.-smoothstep(.3,1.2,pr)));
  gl_FragColor=vec4(o,1);}`;
+/* the trail of the pointer: fades, and takes a soft dab along the last movement */
+const FW='precision highp float;varying vec2 s;uniform sampler2D A;uniform vec4 l;uniform float asp,r,f,on;void main(){vec2 p=(s-l.xy)*vec2(asp,1.),d=(l.zw-l.xy)*vec2(asp,1.);float h=clamp(dot(p,d)/max(dot(d,d),1e-6),0.,1.),q=length(p-d*h);float v=max(texture2D(A,s).r-f,on*smoothstep(r,r*.25,q));gl_FragColor=vec4(v,0,0,1);}';
 /* from one print to the next */
-const FC=`precision highp float;varying vec2 s;uniform sampler2D A,B;uniform float m,x,asp,T;${NOISE}
+const FC=`precision highp float;varying vec2 s;uniform sampler2D A,B,C;uniform float m,x,asp,T;uniform vec2 px;${NOISE}
 void main(){vec3 c,ink=vec3(.12,.09,.15),pap=vec3(.955,.90,.77);
  if(m<.002||x<.5)c=texture2D(A,s).rgb;else if(m>.998)c=texture2D(B,s).rgb;
  else{vec3 a=texture2D(A,s).rgb,b=texture2D(B,s).rgb;float X=s.x*asp;
@@ -227,6 +235,9 @@ void main(){vec3 c,ink=vec3(.12,.09,.15),pap=vec3(.955,.90,.77);
   float in_=m*2.7-px-round,out_=(m-.52)*3.0-px+.0-(.075/asp*1.6-round);float cov=smoothstep(0.,.004,in_)*(1.-smoothstep(0.,.004,out_));float lo=smoothstep(.40,.52,m);vec3 mist=mix(pap,vec3(.45,.62,.70),.55*smoothstep(.55,0.,v)*(.6+.4*h(vec2(r,9.))));
   c=mix(a,b,smoothstep(0.,.004,out_));c=mix(c,mist,cov);c=mix(c,ink,(smoothstep(.005,.001,abs(in_))*step(out_,0.)+smoothstep(.005,.001,abs(out_))*step(0.,in_))*.55);}
  }
+ /* where the pointer has been, the colours lift off and the ink lines of the key block show, as a print looks before its colour blocks */
+ float w=texture2D(C,s).r;if(w>.01&&m<.02){vec2 S=vec2(s.x*asp,s.y);w=smoothstep(.40,.50,w+(fb(S*7.)-.45)*.42+(n(S*vec2(26.,140.))-.5)*.16);if(w>0.){float l=dot(c,vec3(.3,.5,.2)),a=0.;for(int i=0;i<8;i++){float t=float(i)*.785;vec2 d=vec2(cos(t),sin(t))*px;a+=dot(texture2D(A,s+d*3.).rgb+texture2D(A,s+d*7.).rgb,vec3(.3,.5,.2));}a/=16.;
+  float k=smoothstep(.034,.13,a-l)+smoothstep(.72,.22,l)*(.05+.22*n(S*vec2(9.,90.)));vec3 q=pap*(.95+.07*n(S*vec2(300.,40.)))*exp(-min(k,1.)*vec3(2.3,2.5,2.1));c=mix(c,q,w);}}
  vec2 g=gl_FragCoord.xy;float gr=n(g*vec2(.9,.12))*.5+n(g*.55)*.5;c*=.955+gr*.09;gl_FragColor=vec4(c,1);}`;
 const VS='attribute vec2 p;attribute vec2 u;varying vec2 v;varying vec2 s;uniform vec4 V;void main(){v=u;vec2 q=p*V.xy+V.zw;s=q*.5+.5;gl_Position=vec4(q,0,1);}';
 const FS=`precision highp float;varying vec2 v,s;uniform sampler2D A;uniform float burn,al,halo,shade;uniform vec2 px;uniform vec4 tip;${NOISE}
@@ -240,7 +251,7 @@ const FP='precision mediump float;varying vec2 v;uniform vec4 col;void main(){gl
 const VT='attribute vec2 p;attribute vec4 u;varying vec4 v;void main(){v=u;gl_Position=vec4(p,0,1);}';
 const FT='precision highp float;varying vec4 v;uniform sampler2D A;void main(){vec3 c=texture2D(A,v.xy).rgb;float k=v.z,e=v.w;c=mix(c,vec3(.975,.93,.81),smoothstep(.12,.5,k));c*=1.-.12*smoothstep(.0,.3,k)*(1.-e);c=mix(c,vec3(.16,.17,.26),smoothstep(.90,.97,e)*smoothstep(.0,.12,k));gl_FragColor=vec4(c,1);}';
 function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}gl.bindAttribLocation(p,0,'p');gl.bindAttribLocation(p,1,v===VB?'q':'u');gl.bindAttribLocation(p,2,'e');gl.linkProgram(p);const L={};for(let i=0,c=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<c;i++){const n=gl.getActiveUniform(p,i).name;L[n]=gl.getUniformLocation(p,n)}return{p,L}}
-const PA=prog(VF,FA),PO=prog(VF,FO),PC=prog(VF,FC),PS=prog(VS,FS),PP=prog(VS,FP),PT=prog(VT,FT),PB=prog(VB,FB_);
+const PA=prog(VF,FA),PO=prog(VF,FO),PC=prog(VF,FC),PS=prog(VS,FS),PP=prog(VS,FP),PT=prog(VT,FT),PB=prog(VB,FB_),PW=prog(VF,FW);
 const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 function full(P,tex,set){gl.disable(gl.BLEND);gl.useProgram(P.p);tex.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(P.L['ABC'[i]],i)});set(P.L);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.disableVertexAttribArray(1);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
 const maxT=gl.getParameter(gl.MAX_TEXTURE_SIZE),small=Math.min(innerWidth,innerHeight)<600;
@@ -249,6 +260,8 @@ function load(n){return TX[n]||(TX[n]=new Promise((ok,no)=>{const i=new Image;i.
  const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);texSet(t);TX[n].v={t,r:w/h};ok()};i.onerror=no;i.src='art/'+n+'.webp'}))}
 /* two sheets to print on: the current scene and the coming one */
 const FB=[0,1].map(()=>({t:gl.createTexture(),f:gl.createFramebuffer(),w:0,h:0}));
+/* two small sheets the trail is passed between */
+const TR=[0,1].map(()=>({t:gl.createTexture(),f:gl.createFramebuffer(),w:0,h:0}));let ti=0;const at={x:0,y:0,X:0,Y:0,on:0,seen:0};
 function sheet(o,w=W,h=H){if(o.w!==w||o.h!==h){o.w=w;o.h=h;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,o.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);texSet(o.t);gl.bindFramebuffer(gl.FRAMEBUFFER,o.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,o.t,0)}gl.bindFramebuffer(gl.FRAMEBUFFER,o.f)}
 /* paper puppets: a grid whose points are bent every frame */
 class Puppet{constructor(tex,nx,ny,fn,at){this.tex=tex;this.nx=nx;this.ny=ny;this.fn=fn;this.at=at||[0,0,1,1];const N=(nx+1)*(ny+1);this.d=new Float32Array(N*4);const id=[];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i;id.push(a,a+1,a+nx+1,a+1,a+nx+2,a+nx+1)}this.n=id.length;this.b=gl.createBuffer();this.i=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(id),gl.STATIC_DRAW)}
@@ -313,9 +326,9 @@ $('load').addEventListener('click',e=>start(e.clientX/innerWidth,e.clientY/inner
 $('full').onclick=()=>{reduce=false;root.classList.remove('calm');try{localStorage.setItem('motion','full')}catch(e){}replay()};
 function skip(){tau=99;root.classList.add('go','open');root.classList.remove('lock')}
 $('stage').addEventListener('pointermove',e=>{if(tau<0&&e.pointerType==='mouse'){mo[0]=e.clientX/cv.clientWidth;mo[1]=e.clientY/cv.clientHeight}});
-$('stage').addEventListener('click',e=>{if(tau<0){e.stopImmediatePropagation();const k=e.clientX||e.clientY;start(k?e.clientX/cv.clientWidth:.5,k?e.clientY/cv.clientHeight:.5)}},true);
+$('stage').addEventListener('click',e=>{if(tau<0){e.stopImmediatePropagation();if(e.target.closest('#less')){reduce=true;root.classList.add('calm');try{localStorage.setItem('motion','calm')}catch(e){}}const k=e.clientX||e.clientY;start(k?e.clientX/cv.clientWidth:.5,k?e.clientY/cv.clientHeight:.5)}},true);
 /* someone who scrolls before tapping gets the opening too */
-for(const t of['wheel','touchmove'])addEventListener(t,e=>{if(root.classList.contains('lock')){e.preventDefault();if(t==='touchmove'||Math.abs(e.deltaY)>2)start(.5,.5)}},{passive:false});
+for(const t of['wheel','touchmove'])addEventListener(t,e=>{if(root.classList.contains('lock')){e.preventDefault();if(tau>1.2&&t==='wheel'&&e.deltaY>2){rush=1;root.classList.add('rush')}else if(t==='touchmove'||Math.abs(e.deltaY)>2)start(.5,.5)}},{passive:false});
 addEventListener('keydown',e=>{if(root.classList.contains('lock')&&['ArrowDown','PageDown',' ','Enter','Escape'].includes(e.key)&&!(e.target.closest&&e.target.closest('#tap'))){e.preventDefault();if(tau<0)start(.5,.5);else if(tau>.8){rush=1;root.classList.add('rush')}}});
 const hero={x:.5,y:.6};const feathers=[];
 const flock=[...Array(11)].map((_,j)=>({a:j*2.399+.4,h:.07+.10*(j/11),d:.05+j*.07,v:.55+Math.random()*.35,b:(Math.random()-.5)*1.6}));
@@ -361,6 +374,14 @@ const PEAK=[.777,.835];
 function pull(v,t){if(reduce)return v;const x=cl(t/(DRAW+.9)),e=1-Math.pow(1-Math.pow(x,1.25),2.8),Z=v[2]>.6?3.6:3,z=Math.pow(Z,1-e),w=v[2]/z,h=v[3]/z,w0=v[2]/Z,h0=v[3]/Z,k=(w-w0)/(v[2]-w0);return[lerp(cl(PEAK[0]-w0*.5,0,1-w0),v[0],k),lerp(cl(PEAK[1]-h0*.62,0,1-h0),v[1],k),w,h]}
 /* when a point of the print comes into the picture */
 function enters(v,x,y,m=.10){for(let t=0;t<INK;t+=.1){const c=pull(v,t),a=(x-c[0])/c[2],b=(1-y-c[1])/c[3];if(a>m&&a<1-m&&b>m&&b<1-m)return t}return INK}
+/* a finger or a mouse uncovers the lines; nobody has touched anything yet? then the page shows it once by itself */
+const touch=(x,y)=>{if(tau<DONE)return;if(!at.on){at.x=x;at.y=y}at.X=x;at.Y=y;at.on=1;at.seen=1};
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse')touch(e.clientX/cv.clientWidth,e.clientY/cv.clientHeight)});
+addEventListener('touchmove',e=>{const t=e.touches[0];touch(t.clientX/cv.clientWidth,t.clientY/cv.clientHeight)},{passive:true});addEventListener('touchend',()=>{at.on=0});document.addEventListener('mouseleave',()=>{at.on=0});
+let demo=-1;
+function trail(dt,port){const w=Math.max(64,W/5|0),h=Math.max(64,H/5|0);if(TR[0].w!==w||TR[0].h!==h)for(const o of TR){sheet(o,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT)}
+ if(tau>DONE+.4&&!at.seen&&demo<1&&tau<90){demo=Math.max(0,demo)+dt/1.5;const k=ss(0,1,demo);at.on=1;at.X=lerp(port?.70:.60,port?.94:.93,k);at.Y=lerp(port?.62:.72,port?.42:.34,k)+sin(k*9)*.05;if(at.x===0){at.x=at.X;at.y=at.Y}if(demo>=1){at.on=0}}
+ const moved=Math.hypot(at.X-at.x,at.Y-at.y);const a=TR[ti],b=TR[1-ti];gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,w,h);full(PW,[a.t],L=>{gl.uniform4f(L.l,at.x,1-at.y,at.X,1-at.Y);gl.uniform1f(L.asp,W/H);gl.uniform1f(L.r,port?.13:.15);gl.uniform1f(L.f,Math.max(.0045,dt*.55));gl.uniform1f(L.on,at.on&&(moved>.0004||demo>=0&&demo<1)?1:0)});ti=1-ti;at.x=at.X;at.y=at.Y;gl.viewport(0,0,W,H)}
 let prev=performance.now(),T=0;
 /* one print with everything alive in it, drawn on its own sheet. a = 0..1 through the scene */
 function scene(k,a,o){const s=S[k],v=view(s,a),nf=near(s,v),U=Math.min(H,W*1.25);sheet(o);full(PA,[TX[s.t].v.t],L=>{gl.uniform4f(L.u,...v);gl.uniform1f(L.f,nf);gl.uniform1f(L.w,reduce?0:s.w);gl.uniform1f(L.T,T)});
@@ -398,7 +419,7 @@ function frame(now){requestAnimationFrame(frame);const raw=(now-prev)/1000,real=
  const t0=tt(i,pos),t1=nx?tt(i+1,pos):0,screen=()=>gl.bindFramebuffer(gl.FRAMEBUFFER,null),port=W/H<.8,U=Math.min(H,W*1.25);
  if(tau<DONE){const v0=view(s,t0);if(!plan||plan.key!==W+'x'+H)paintTo(0,v0);const v=pull(v0,Math.max(0,tau));if(tau>=0)paintTo(Math.min(tau,DRAW),v0);screen();full(PO,[TX.redfuji.v.t,sheetP.t],L=>{gl.uniform4f(L.R,...(plan?plan.R:v));gl.uniform2f(L.tx,1.3/sheetP.w,1.3/sheetP.h);gl.uniform4f(L.u,...v);gl.uniform1f(L.pr,tau);gl.uniform1f(L.asp,W/H);gl.uniform1f(L.T,T);{const c=pull(v0,0);gl.uniform2f(L.ck,c[0]+ck[0]*c[2],c[1]+(1-ck[1])*c[3])};gl.uniform2f(L.mo,mo[0],1-mo[1])});
   }
- else{scene(i,t0,FB[0]);if(M>0)scene(i+1,t1,FB[1]);screen();full(PC,[FB[0].t,(M>0?FB[1]:FB[0]).t],L=>{gl.uniform1f(L.m,reduce&&nx&&nx.x!==3?(M>.5?1:0):M);gl.uniform1f(L.x,nx?nx.x:0);gl.uniform1f(L.asp,W/H);gl.uniform1f(L.T,T)});if(M>.002&&M<.998&&nx.x===4&&!reduce)tear(FB[0].t,M)}
+ else{scene(i,t0,FB[0]);if(M>0)scene(i+1,t1,FB[1]);trail(dt,port);screen();full(PC,[FB[0].t,(M>0?FB[1]:FB[0]).t,TR[ti].t],L=>{gl.uniform2f(L.px,D/W,D/H);gl.uniform1f(L.m,reduce&&nx&&nx.x!==3?(M>.5?1:0):M);gl.uniform1f(L.x,nx?nx.x:0);gl.uniform1f(L.asp,W/H);gl.uniform1f(L.T,T)});if(M>.002&&M<.998&&nx.x===4&&!reduce)tear(FB[0].t,M)}
  if(allIn||i===0)creatures(i,s,nx,lt,dt,port,U);
  weather(i,dt,port,U);words(i,lt)}
 function creatures(i,s,nx,lt,dt,port,U){const speed=cl(vel*34,-1.6,1.6),mv=ss(0,1,M),last=S.length-1,land=i===last?ss(.30,.62,lt):0,a0=port?s.cp:s.c,a1=nx?(port?nx.cp:nx.c):a0,hop=sin(Math.min(1,jump)*PI),fly=tau>DONE+.5?1:ss(DRAW,DONE,tau),up=sin(fly*PI);
